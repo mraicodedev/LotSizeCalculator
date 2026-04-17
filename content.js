@@ -53,9 +53,25 @@ class LotCalculator {
                 <option value="NZDUSD">NZD/USD</option>
                 <option value="EURJPY">EUR/JPY</option>
                 <option value="GBPJPY">GBP/JPY</option>
+                <option value="AUDJPY">AUD/JPY</option>
+                <option value="NZDJPY">NZD/JPY</option>
+                <option value="CADJPY">CAD/JPY</option>
+                <option value="CHFJPY">CHF/JPY</option>
                 <option value="EURGBP">EUR/GBP</option>
                 <option value="EURAUD">EUR/AUD</option>
-                <option value="AUDJPY">AUD/JPY</option>
+                <option value="EURNZD">EUR/NZD</option>
+                <option value="EURCAD">EUR/CAD</option>
+                <option value="EURCHF">EUR/CHF</option>
+                <option value="GBPAUD">GBP/AUD</option>
+                <option value="GBPNZD">GBP/NZD</option>
+                <option value="GBPCAD">GBP/CAD</option>
+                <option value="GBPCHF">GBP/CHF</option>
+                <option value="AUDNZD">AUD/NZD</option>
+                <option value="AUDCAD">AUD/CAD</option>
+                <option value="AUDCHF">AUD/CHF</option>
+                <option value="NZDCAD">NZD/CAD</option>
+                <option value="NZDCHF">NZD/CHF</option>
+                <option value="CADCHF">CAD/CHF</option>
                 <option value="XAUUSD">XAU/USD</option>
                 <option value="USOIL">US OIL</option>
                 <option value="BTCUSD">BTC/USD</option>
@@ -396,50 +412,82 @@ class LotCalculator {
     const brokerConfig = {
       'exness': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
-        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000, 
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
       },
       'fxcm': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
         'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
       },
       'ic-markets': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
         'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
       },
       'xm': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
         'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 100, 'USOIL': 100, 'BTCUSD': 1
       },
       'pepperstone': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
         'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
       },
       'oanda': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
         'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 1, 'USOIL': 1000, 'BTCUSD': 1
       },
       'forex-com': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
         'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
       },
       'avatrade': {
         'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
         'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
-        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'AUDJPY': 100000, 'NZDJPY': 100000, 'CADJPY': 100000, 'CHFJPY': 100000,
+        'EURGBP': 100000, 'EURAUD': 100000, 'EURNZD': 100000, 'EURCAD': 100000, 'EURCHF': 100000,
+        'GBPAUD': 100000, 'GBPNZD': 100000, 'GBPCAD': 100000, 'GBPCHF': 100000,
+        'AUDNZD': 100000, 'AUDCAD': 100000, 'AUDCHF': 100000,
+        'NZDCAD': 100000, 'NZDCHF': 100000, 'CADCHF': 100000,
         'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
       }
     };
@@ -524,55 +572,18 @@ class LotCalculator {
   }
 
   getCurrentPrice() {
-    try {
-      const currencyPair = document.getElementById('currency-pair').value;
-      
-      // Try to get current price from TradingView
-      const priceElements = document.querySelectorAll('[class*="price"], [class*="last"], [data-name="legend-source-item"]');
-      for (let element of priceElements) {
-        const text = element.textContent.trim();
-        const price = parseFloat(text.replace(/[^\d.-]/g, ''));
-        
-        // Check if price is reasonable for each currency pair
-        if (price && price > 0) {
-          if (currencyPair.includes('JPY') && price >= 80 && price <= 200) {
-            return price; // JPY pairs: 80-200
-          } else if (currencyPair === 'XAUUSD' && price >= 1500 && price <= 3000) {
-            return price; // Gold: 1500-3000
-          } else if (currencyPair === 'USOIL' && price >= 40 && price <= 120) {
-            return price; // Oil: 40-120
-          } else if (currencyPair === 'BTCUSD' && price >= 15000 && price <= 100000) {
-            return price; // Bitcoin: 15000-100000
-          } else if (!currencyPair.includes('JPY') && !currencyPair.includes('XAU') && !currencyPair.includes('OIL') && !currencyPair.includes('BTC') && price >= 0.5 && price <= 2.0) {
-            return price; // Major pairs: 0.5-2.0
-          }
-        }
-      }
-    } catch (e) {
-      console.log('Cannot get price from TradingView, using default price');
-    }
-    
-    // Fallback prices by currency pair
     const currencyPair = document.getElementById('currency-pair').value;
     const fallbackPrices = {
-      'USDJPY': 147.0,
-      'EURUSD': 1.1000,
-      'GBPUSD': 1.2500,
-      'USDCHF': 0.9000,
-      'AUDUSD': 0.6500,
-      'USDCAD': 1.3500,
-      'NZDUSD': 0.6000,
-      'EURJPY': 162.0,
-      'GBPJPY': 184.0,
-      'EURGBP': 0.8500,
-      'EURAUD': 1.6500,
-      'AUDJPY': 95.0,
-      'XAUUSD': 2000.0,
-      'USOIL': 75.0,
-      'BTCUSD': 45000.0
+      'USDJPY': 147.0, 'EURJPY': 162.0, 'GBPJPY': 184.0, 'AUDJPY': 95.0, 'NZDJPY': 88.0, 'CADJPY': 108.0, 'CHFJPY': 165.0,
+      'EURUSD': 1.1000, 'GBPUSD': 1.2500, 'USDCHF': 0.9000, 'AUDUSD': 0.6500, 'USDCAD': 1.3500, 'NZDUSD': 0.6000,
+      'EURGBP': 0.8500, 'EURAUD': 1.6500, 'EURNZD': 1.7500, 'EURCAD': 1.4800, 'EURCHF': 0.9900,
+      'GBPAUD': 1.9500, 'GBPNZD': 2.0500, 'GBPCAD': 1.7400, 'GBPCHF': 1.1600,
+      'AUDNZD': 1.0500, 'AUDCAD': 0.8900, 'AUDCHF': 0.5900,
+      'NZDCAD': 0.8500, 'NZDCHF': 0.5600, 'CADCHF': 0.6600,
+      'XAUUSD': 2000.0, 'USOIL': 75.0, 'BTCUSD': 45000.0
     };
     
-    return fallbackPrices[currencyPair] || 147.0;
+    return fallbackPrices[currencyPair] || 1.1000;
   }
 
   clearResults() {
@@ -639,8 +650,11 @@ class LotCalculator {
       if (!symbol) {
         const allText = document.body.innerText;
         const symbols = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD',
-                        'EURJPY', 'GBPJPY', 'EURGBP', 'EURAUD', 'AUDJPY',
-                        'XAUUSD', 'USOIL', 'BTCUSD', 'CRUDE', 'WTI'];
+                        'EURJPY', 'GBPJPY', 'AUDJPY', 'NZDJPY', 'CADJPY', 'CHFJPY',
+                        'EURGBP', 'EURAUD', 'EURNZD', 'EURCAD', 'EURCHF',
+                        'GBPAUD', 'GBPNZD', 'GBPCAD', 'GBPCHF',
+                        'AUDNZD', 'AUDCAD', 'AUDCHF', 'NZDCAD', 'NZDCHF', 'CADCHF',
+                        'XAUUSD', 'USOIL', 'BTCUSD', 'CRUDE', 'WTI', 'GOLD'];
         for (let sym of symbols) {
           if (allText.includes(sym)) {
             symbol = sym;
@@ -664,9 +678,25 @@ class LotCalculator {
           'NZDUSD': 'NZDUSD',
           'EURJPY': 'EURJPY',
           'GBPJPY': 'GBPJPY',
+          'AUDJPY': 'AUDJPY',
+          'NZDJPY': 'NZDJPY',
+          'CADJPY': 'CADJPY',
+          'CHFJPY': 'CHFJPY',
           'EURGBP': 'EURGBP',
           'EURAUD': 'EURAUD',
-          'AUDJPY': 'AUDJPY',
+          'EURNZD': 'EURNZD',
+          'EURCAD': 'EURCAD',
+          'EURCHF': 'EURCHF',
+          'GBPAUD': 'GBPAUD',
+          'GBPNZD': 'GBPNZD',
+          'GBPCAD': 'GBPCAD',
+          'GBPCHF': 'GBPCHF',
+          'AUDNZD': 'AUDNZD',
+          'AUDCAD': 'AUDCAD',
+          'AUDCHF': 'AUDCHF',
+          'NZDCAD': 'NZDCAD',
+          'NZDCHF': 'NZDCHF',
+          'CADCHF': 'CADCHF',
           'XAUUSD': 'XAUUSD',
           'GOLD': 'XAUUSD',
           'USOIL': 'USOIL',
