@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <style>
+    /* Default Dark Theme */
     body {
       width: 300px;
       padding: 20px;
@@ -75,7 +76,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 15px;
-      background: #131722;
+      background: #2a2e39;
       border-radius: 6px;
       border: 1px solid #363a45;
     }
@@ -200,6 +201,63 @@
       opacity: 0.8;
       font-style: normal;
       display: block;
+    }
+    
+    /* Light Theme - follows browser preference */
+    @media (prefers-color-scheme: light) {
+      body {
+        background: #ffffff !important;
+        color: #2a2e39 !important;
+      }
+      
+      .lang-selector {
+        background: #f8f9fc !important;
+        border-color: #e0e3eb !important;
+        color: #2a2e39 !important;
+      }
+      
+      .info {
+        background: #f0f3fa !important;
+        border-color: #e0e3eb !important;
+      }
+      
+      .info p {
+        color: #6a7187 !important;
+      }
+      
+      .status {
+        background: #f8f9fc !important;
+        border-color: #e0e3eb !important;
+      }
+      
+      .status-text {
+        color: #2a2e39 !important;
+      }
+      
+      .support-section {
+        background: #f0f3fa !important;
+        border-color: #e0e3eb !important;
+      }
+      
+      .support-header {
+        border-bottom-color: #e0e3eb !important;
+      }
+      
+      .support-section small {
+        color: #6a7187 !important;
+      }
+      
+      .wallet-address {
+        color: #2a2e39 !important;
+      }
+      
+      .disclaimer-text {
+        border-top-color: #e0e3eb !important;
+      }
+      
+      .disclaimer-text em {
+        color: #6a7187 !important;
+      }
     }
   </style>
 </head>

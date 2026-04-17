@@ -23,7 +23,7 @@ class LotCalculator {
     this.widget.id = 'lot-calculator-widget';
     this.widget.innerHTML = `
       <div class="lot-calc-header" id="widget-header">
-        <h3 id="widget-title" data-i18n="title">Lot Calculator</h3>
+        <h3 id="widget-title"></h3>
         <div class="header-actions">
           <select id="language-selector" class="lang-selector">
             <option value="en">EN</option>
@@ -174,16 +174,16 @@ class LotCalculator {
     // Add to page
     document.body.appendChild(this.widget);
 
-    // Add icon to header after widget is created
-    setTimeout(() => {
-      const widgetTitle = document.getElementById('widget-title');
-      if (widgetTitle) {
-        const iconUrl = chrome.runtime.getURL('icons/icon48.png');
-        const iconHTML = `<img src="${iconUrl}" alt="Icon" class="header-icon">`;
-        const currentText = widgetTitle.textContent;
-        widgetTitle.innerHTML = iconHTML + currentText;
-      }
-    }, 100);
+    // Add icon to header immediately (no setTimeout to avoid drag issues)
+    const widgetTitle = document.getElementById('widget-title');
+    if (widgetTitle) {
+      const iconUrl = chrome.runtime.getURL('icons/icon48.png');
+      const icon = document.createElement('img');
+      icon.src = iconUrl;
+      icon.alt = 'Icon';
+      icon.className = 'header-icon';
+      widgetTitle.appendChild(icon);
+    }
 
     // Bind events
     this.bindEvents();
@@ -194,7 +194,7 @@ class LotCalculator {
     // Load saved language
     this.loadLanguage();
     
-    // Add drag functionality
+    // Add drag functionality (must be after icon is added)
     this.makeDraggable();
     
     // Add auto-detect symbol from TradingView
@@ -365,18 +365,7 @@ class LotCalculator {
     document.querySelectorAll('[data-i18n]').forEach(element => {
       const key = element.getAttribute('data-i18n');
       if (t[key]) {
-        // Special handling for widget title to preserve icon
-        if (element.id === 'widget-title') {
-          const icon = element.querySelector('.header-icon');
-          if (icon) {
-            element.textContent = t[key];
-            element.insertBefore(icon, element.firstChild);
-          } else {
-            element.textContent = t[key];
-          }
-        } else {
-          element.textContent = t[key];
-        }
+        element.textContent = t[key];
       }
     });
 
@@ -861,6 +850,12 @@ class LotCalculator {
   makeDraggable() {
     const header = document.getElementById('widget-header');
     const widget = document.getElementById('lot-calculator-widget');
+    
+    if (!header || !widget) {
+      console.error('Cannot setup drag: header or widget not found');
+      return;
+    }
+    
     let isDragging = false;
     let currentX;
     let currentY;
@@ -872,18 +867,19 @@ class LotCalculator {
     // Get current position from localStorage if available
     const savedPosition = localStorage.getItem('lot-calculator-position');
     if (savedPosition) {
-      const position = JSON.parse(savedPosition);
-      widget.style.left = position.x + 'px';
-      widget.style.top = position.y + 'px';
-      widget.style.right = 'auto';
-      xOffset = position.x;
-      yOffset = position.y;
+      try {
+        const position = JSON.parse(savedPosition);
+        widget.style.left = position.x + 'px';
+        widget.style.top = position.y + 'px';
+        widget.style.right = 'auto';
+        xOffset = position.x;
+        yOffset = position.y;
+      } catch (e) {
+        console.error('Error loading saved position:', e);
+      }
     }
 
-    // Use capture phase and stop propagation to prevent conflicts with TradingView
-    header.addEventListener('mousedown', dragStart, true);
-    
-    // Only listen on widget for move and up events
+    // Drag move handler
     const dragMove = (e) => {
       if (isDragging) {
         e.preventDefault();
@@ -910,6 +906,7 @@ class LotCalculator {
       }
     };
 
+    // Drag end handler
     const dragEnd = (e) => {
       if (isDragging) {
         e.preventDefault();
@@ -922,10 +919,14 @@ class LotCalculator {
         header.style.cursor = 'grab';
 
         // Save position to localStorage
-        localStorage.setItem('lot-calculator-position', JSON.stringify({
-          x: currentX,
-          y: currentY
-        }));
+        try {
+          localStorage.setItem('lot-calculator-position', JSON.stringify({
+            x: currentX,
+            y: currentY
+          }));
+        } catch (e) {
+          console.error('Error saving position:', e);
+        }
         
         // Remove global listeners
         document.removeEventListener('mousemove', dragMove, true);
@@ -933,14 +934,14 @@ class LotCalculator {
       }
     };
 
-    function dragStart(e) {
+    // Drag start handler
+    const dragStart = (e) => {
       // Only start drag if clicking on header (not on buttons or selects)
-      if (e.target === header || 
-          e.target.closest('h3') || 
-          (header.contains(e.target) && 
-           !e.target.closest('button') && 
-           !e.target.closest('select'))) {
-        
+      const isClickOnControl = e.target.closest('button') || 
+                               e.target.closest('select') || 
+                               e.target.closest('input');
+      
+      if (!isClickOnControl && (e.target === header || header.contains(e.target))) {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
@@ -954,7 +955,10 @@ class LotCalculator {
         document.addEventListener('mousemove', dragMove, true);
         document.addEventListener('mouseup', dragEnd, true);
       }
-    }
+    };
+
+    // Use capture phase and stop propagation to prevent conflicts with TradingView
+    header.addEventListener('mousedown', dragStart, true);
   }
 }
 
