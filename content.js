@@ -23,7 +23,7 @@ class LotCalculator {
     this.widget.id = 'lot-calculator-widget';
     this.widget.innerHTML = `
       <div class="lot-calc-header" id="widget-header">
-        <h3 data-i18n="title">📊 Lot Calculator</h3>
+        <h3 id="widget-title" data-i18n="title">Lot Calculator</h3>
         <div class="header-actions">
           <select id="language-selector" class="lang-selector">
             <option value="en">EN</option>
@@ -145,7 +145,7 @@ class LotCalculator {
         <div class="result-section">
           <div class="result-item highlight">
             <span><span data-i18n="lotSize">Số lot cần vào</span>:</span>
-            <span id="lot-size">-</span>
+            <span id="lot-size" class="lot-size-value" title="Click to copy">-</span>
           </div>
         </div>
         
@@ -173,6 +173,21 @@ class LotCalculator {
 
     // Add to page
     document.body.appendChild(this.widget);
+
+    // Add icon to header after widget is created
+    setTimeout(() => {
+      const widgetTitle = document.getElementById('widget-title');
+      if (widgetTitle) {
+        const iconUrl = chrome.runtime.getURL('icons/icon48.png');
+        console.log('Icon URL:', iconUrl);
+        const iconHTML = `<img src="${iconUrl}" alt="Icon" class="header-icon">`;
+        const currentText = widgetTitle.textContent;
+        widgetTitle.innerHTML = iconHTML + currentText;
+        console.log('Icon added to header');
+      } else {
+        console.error('Widget title not found');
+      }
+    }, 100);
 
     // Bind events
     this.bindEvents();
@@ -275,6 +290,27 @@ class LotCalculator {
         });
       });
     }
+
+    // Handle lot size copy
+    const lotSizeElement = document.getElementById('lot-size');
+    if (lotSizeElement) {
+      lotSizeElement.addEventListener('click', () => {
+        const lotSizeText = lotSizeElement.textContent;
+        if (lotSizeText && lotSizeText !== '-') {
+          // Extract only the number (remove " lots" text)
+          const lotSizeValue = lotSizeText.replace(' lots', '').trim();
+          navigator.clipboard.writeText(lotSizeValue).then(() => {
+            const originalText = lotSizeElement.textContent;
+            lotSizeElement.textContent = '✓ Copied!';
+            setTimeout(() => {
+              lotSizeElement.textContent = originalText;
+            }, 1500);
+          }).catch(err => {
+            console.error('Failed to copy:', err);
+          });
+        }
+      });
+    }
   }
 
   toggleWidget() {
@@ -330,9 +366,15 @@ class LotCalculator {
     document.querySelectorAll('[data-i18n]').forEach(element => {
       const key = element.getAttribute('data-i18n');
       if (t[key]) {
-        // Keep emoji for title
-        if (key === 'title') {
-          element.textContent = '📊 ' + t[key];
+        // Special handling for widget title to preserve icon
+        if (element.id === 'widget-title') {
+          const icon = element.querySelector('.header-icon');
+          if (icon) {
+            element.textContent = t[key];
+            element.insertBefore(icon, element.firstChild);
+          } else {
+            element.textContent = t[key];
+          }
         } else {
           element.textContent = t[key];
         }

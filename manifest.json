@@ -29,7 +29,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["icons/qr-code.png"],
+      "resources": ["icons/qr-code.png", "icons/icon48.png"],
       "matches": ["https://www.tradingview.com/*"]
     }
   ],
