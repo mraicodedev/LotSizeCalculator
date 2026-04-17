@@ -13,6 +13,7 @@
   color: #d1d4dc;
   z-index: 10000;
   user-select: none;
+  overflow: hidden;
 }
 
 .lot-calc-header {
@@ -42,6 +43,33 @@
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.lang-selector {
+  background: #131722;
+  border: 1px solid #363a45;
+  border-radius: 4px;
+  color: #d1d4dc;
+  font-size: 11px;
+  padding: 4px 6px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.lang-selector:hover {
+  border-color: #f7931a;
+}
+
+.lang-selector:focus {
+  border-color: #f7931a;
+  box-shadow: 0 0 0 2px rgba(247, 147, 26, 0.2);
+}
+
+#lot-calculator-widget[data-theme="light"] .lang-selector {
+  background: #f8f9fc;
+  border-color: #e0e3eb;
+  color: #2a2e39;
 }
 
 .theme-btn {
@@ -118,9 +146,13 @@
   color: #d1d4dc;
   font-size: 12px;
   box-sizing: border-box;
-  text-align: center;
+  text-align: left;
   font-weight: 600;
   height: 35px;
+}
+
+.input-group input[type="number"] {
+  text-align: center;
 }
 
 .input-group input:focus,
@@ -142,8 +174,9 @@
 }
 
 .auto-checkbox {
-  display: flex;
+  display: flex !important;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   cursor: pointer;
   padding: 8px 10px;

@@ -3,6 +3,8 @@ class LotCalculator {
   constructor() {
     this.widget = null;
     this.isVisible = true;
+    this.currentLang = localStorage.getItem('lot-calculator-lang') || 'vi';
+    this.translations = translations;
     this.init();
   }
 
@@ -21,8 +23,13 @@ class LotCalculator {
     this.widget.id = 'lot-calculator-widget';
     this.widget.innerHTML = `
       <div class="lot-calc-header" id="widget-header">
-        <h3>📊 Lot Calculator</h3>
+        <h3 data-i18n="title">📊 Lot Calculator</h3>
         <div class="header-actions">
+          <select id="language-selector" class="lang-selector">
+            <option value="en">EN</option>
+            <option value="ja">日本語</option>
+            <option value="vi">VI</option>
+          </select>
           <button id="theme-toggle" class="theme-btn" title="Toggle Dark/Light Mode">🌙</button>
           <button id="lot-calc-toggle" class="toggle-btn">−</button>
         </div>
@@ -30,11 +37,11 @@ class LotCalculator {
       <div class="lot-calc-content">
         <div class="input-row">
           <div class="input-group half">
-            <label>Cặp tiền:</label>
+            <label><span data-i18n="currencyPair">Cặp tiền</span>:</label>
             <div class="currency-pair-wrapper">
               <label class="auto-checkbox">
                 <input type="checkbox" id="auto-detect" checked>
-                <span>Auto</span>
+                <span data-i18n="auto">Auto</span>
               </label>
               <select id="currency-pair">
                 <option value="EURUSD">EUR/USD</option>
@@ -57,7 +64,7 @@ class LotCalculator {
           </div>
           
           <div class="input-group half">
-            <label>Sàn:</label>
+            <label><span data-i18n="broker">Sàn</span>:</label>
             <select id="broker">
               <option value="exness">Exness</option>
               <option value="fxcm">FXCM</option>
@@ -72,7 +79,7 @@ class LotCalculator {
         </div>
         
         <div class="input-group">
-          <label>Risk Amount ($):</label>
+          <label><span data-i18n="riskAmount">Risk Amount ($)</span>:</label>
           <div class="radio-group">
             <div class="radio-row">
               <label class="radio-option">
@@ -97,23 +104,31 @@ class LotCalculator {
               </label>
             </div>
             <div class="custom-row">
+              <label class="radio-option">
+                <input type="radio" name="risk-type" value="500">
+                <span>$500</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="risk-type" value="1000">
+                <span>$1000</span>
+              </label>
               <label class="radio-option custom-option">
                 <input type="radio" name="risk-type" value="custom">
-                <span>Custom</span>
+                <span data-i18n="custom">Custom</span>
               </label>
-              <input type="number" id="custom-risk-amount" placeholder="Enter amount" step="1" min="1" max="10000" style="display: none;">
+              <input type="number" id="custom-risk-amount" data-i18n-placeholder="enterAmount" placeholder="Enter amount" step="1" min="1" max="10000" style="display: none;">
             </div>
           </div>
         </div>
         
         <div class="input-group">
-          <label>Chênh lệch Stop:</label>
+          <label><span data-i18n="stopDistance">Chênh lệch Stop</span>:</label>
           <input type="number" id="stop-distance" placeholder="0.0050" step="0.0001" value="">
         </div>
         
         <div class="result-section">
           <div class="result-item highlight">
-            <span>Số lot cần vào:</span>
+            <span><span data-i18n="lotSize">Số lot cần vào</span>:</span>
             <span id="lot-size">-</span>
           </div>
         </div>
@@ -128,6 +143,9 @@ class LotCalculator {
     
     // Load saved theme
     this.loadTheme();
+    
+    // Load saved language
+    this.loadLanguage();
     
     // Thêm drag functionality
     this.makeDraggable();
@@ -148,6 +166,11 @@ class LotCalculator {
     // Toggle theme
     document.getElementById('theme-toggle').addEventListener('click', () => {
       this.toggleTheme();
+    });
+
+    // Language selector
+    document.getElementById('language-selector').addEventListener('change', (e) => {
+      this.changeLanguage(e.target.value);
     });
 
     // Auto calculate khi thay đổi bất kỳ input nào
@@ -237,6 +260,62 @@ class LotCalculator {
     
     widget.setAttribute('data-theme', savedTheme);
     themeBtn.textContent = savedTheme === 'light' ? '☀️' : '🌙';
+  }
+
+  changeLanguage(lang) {
+    this.currentLang = lang;
+    localStorage.setItem('lot-calculator-lang', lang);
+    this.updateTexts();
+  }
+
+  updateTexts() {
+    const t = this.translations[this.currentLang];
+    
+    // Update all elements with data-i18n attribute
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+      const key = element.getAttribute('data-i18n');
+      if (t[key]) {
+        // Keep emoji for title
+        if (key === 'title') {
+          element.textContent = '📊 ' + t[key];
+        } else {
+          element.textContent = t[key];
+        }
+      }
+    });
+
+    // Update placeholder
+    const customInput = document.getElementById('custom-risk-amount');
+    if (customInput && t.enterAmount) {
+      customInput.placeholder = t.enterAmount;
+    }
+
+    // Update language selector
+    const langSelector = document.getElementById('language-selector');
+    if (langSelector) {
+      langSelector.value = this.currentLang;
+    }
+  }
+
+  loadLanguage() {
+    const savedLang = localStorage.getItem('lot-calculator-lang');
+    
+    // Nếu chưa có trong localStorage, set mặc định là VI
+    if (!savedLang) {
+      this.currentLang = 'vi';
+      localStorage.setItem('lot-calculator-lang', 'vi');
+    } else {
+      this.currentLang = savedLang;
+    }
+    
+    // Set language selector
+    const langSelector = document.getElementById('language-selector');
+    if (langSelector) {
+      langSelector.value = this.currentLang;
+    }
+    
+    // Update texts
+    this.updateTexts();
   }
 
   autoFillCurrentPrice() {
