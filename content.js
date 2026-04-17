@@ -1,0 +1,477 @@
+// Simple Lot Calculator for TradingView
+class LotCalculator {
+  constructor() {
+    this.widget = null;
+    this.isVisible = true;
+    this.init();
+  }
+
+  init() {
+    // Đợi trang load xong
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => this.createWidget());
+    } else {
+      this.createWidget();
+    }
+  }
+
+  createWidget() {
+    // Tạo widget calculator đơn giản
+    this.widget = document.createElement('div');
+    this.widget.id = 'lot-calculator-widget';
+    this.widget.innerHTML = `
+      <div class="lot-calc-header" id="widget-header">
+        <h3>📊 Lot Calculator</h3>
+        <button id="lot-calc-toggle" class="toggle-btn">−</button>
+      </div>
+      <div class="lot-calc-content">
+        <div class="input-row">
+          <div class="input-group half">
+            <label>Cặp tiền:</label>
+            <select id="currency-pair">
+              <option value="EURUSD">EUR/USD</option>
+              <option value="GBPUSD">GBP/USD</option>
+              <option value="USDJPY">USD/JPY</option>
+              <option value="USDCHF">USD/CHF</option>
+              <option value="AUDUSD">AUD/USD</option>
+              <option value="USDCAD">USD/CAD</option>
+              <option value="NZDUSD">NZD/USD</option>
+              <option value="EURJPY">EUR/JPY</option>
+              <option value="GBPJPY">GBP/JPY</option>
+              <option value="EURGBP">EUR/GBP</option>
+              <option value="EURAUD">EUR/AUD</option>
+              <option value="AUDJPY">AUD/JPY</option>
+              <option value="XAUUSD">XAU/USD</option>
+              <option value="USOIL">US OIL</option>
+              <option value="BTCUSD">BTC/USD</option>
+            </select>
+          </div>
+          
+          <div class="input-group half">
+            <label>Sàn:</label>
+            <select id="broker">
+              <option value="exness">Exness</option>
+              <option value="fxcm">FXCM</option>
+              <option value="ic-markets">IC Markets</option>
+              <option value="xm">XM</option>
+              <option value="pepperstone">Pepperstone</option>
+              <option value="oanda">OANDA</option>
+              <option value="forex-com">Forex.com</option>
+              <option value="avatrade">AvaTrade</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label>Risk Amount ($):</label>
+          <div class="radio-group">
+            <div class="radio-row">
+              <label class="radio-option">
+                <input type="radio" name="risk-type" value="10" checked>
+                <span>$10</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="risk-type" value="20">
+                <span>$20</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="risk-type" value="50">
+                <span>$50</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="risk-type" value="100">
+                <span>$100</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="risk-type" value="200">
+                <span>$200</span>
+              </label>
+            </div>
+            <div class="custom-row">
+              <label class="radio-option custom-option">
+                <input type="radio" name="risk-type" value="custom">
+                <span>Custom</span>
+              </label>
+              <input type="number" id="custom-risk-amount" placeholder="Enter amount" step="1" min="1" max="10000" style="display: none;">
+            </div>
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label>Chênh lệch Stop:</label>
+          <input type="number" id="stop-distance" placeholder="0.0050" step="0.0001" value="">
+        </div>
+        
+        <div class="result-section">
+          <div class="result-item highlight">
+            <span>Số lot cần vào:</span>
+            <span id="lot-size">-</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Thêm vào trang
+    document.body.appendChild(this.widget);
+
+    // Bind events
+    this.bindEvents();
+    
+    // Thêm drag functionality
+    this.makeDraggable();
+    
+    // Auto-fill giá hiện tại nếu có thể
+    this.autoFillCurrentPrice();
+  }
+
+  bindEvents() {
+    // Toggle widget
+    document.getElementById('lot-calc-toggle').addEventListener('click', () => {
+      this.toggleWidget();
+    });
+
+    // Auto calculate khi thay đổi bất kỳ input nào
+    const inputs = ['stop-distance', 'custom-risk-amount'];
+    inputs.forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        this.calculateLotSize();
+      });
+    });
+
+    // Auto calculate khi thay đổi dropdown
+    const selects = ['currency-pair', 'broker'];
+    selects.forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        this.calculateLotSize();
+      });
+    });
+
+    // Handle radio buttons cho risk amount
+    const radioButtons = document.querySelectorAll('input[name="risk-type"]');
+    radioButtons.forEach(radio => {
+      radio.addEventListener('change', () => {
+        this.handleRiskTypeChange();
+        this.calculateLotSize();
+      });
+    });
+  }
+
+  toggleWidget() {
+    const content = this.widget.querySelector('.lot-calc-content');
+    const toggleBtn = document.getElementById('lot-calc-toggle');
+    
+    if (this.isVisible) {
+      content.style.display = 'none';
+      toggleBtn.textContent = '+';
+      this.isVisible = false;
+    } else {
+      content.style.display = 'block';
+      toggleBtn.textContent = '−';
+      this.isVisible = true;
+    }
+  }
+
+  autoFillCurrentPrice() {
+    // Cố gắng lấy giá hiện tại từ TradingView và set stop distance mặc định
+    setTimeout(() => {
+      try {
+        // Tìm element chứa giá hiện tại
+        const priceElements = document.querySelectorAll('[class*="price"], [class*="last"], [data-name="legend-source-item"]');
+        for (let element of priceElements) {
+          const text = element.textContent.trim();
+          const price = parseFloat(text.replace(/[^\d.-]/g, ''));
+          if (price && price > 0 && price < 10) { // Giá hợp lý cho forex
+            // Set chênh lệch mặc định dựa trên cặp tiền
+            const currencyPair = document.getElementById('currency-pair').value;
+            let defaultDistance;
+            if (currencyPair === 'XAUUSD') {
+              defaultDistance = 0.5; // $0.5 cho gold
+            } else if (currencyPair.includes('JPY')) {
+              defaultDistance = 0.50; // 50 pips cho JPY pairs
+            } else {
+              defaultDistance = 0.0050; // 50 pips cho major pairs
+            }
+            
+            document.getElementById('stop-distance').value = defaultDistance;
+            this.calculateLotSize();
+            break;
+          }
+        }
+      } catch (e) {
+        console.log('Không thể tự động lấy giá hiện tại');
+        // Set default stop distance
+        document.getElementById('stop-distance').value = 0.0050;
+      }
+    }, 3000);
+  }
+
+  // Lấy contract size tự động theo broker và cặp tiền
+  getContractSize(broker, currencyPair) {
+    const brokerConfig = {
+      'exness': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000, 
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
+      },
+      'fxcm': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
+      },
+      'ic-markets': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
+      },
+      'xm': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 100, 'USOIL': 100, 'BTCUSD': 1
+      },
+      'pepperstone': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
+      },
+      'oanda': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 1, 'USOIL': 1000, 'BTCUSD': 1
+      },
+      'forex-com': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
+      },
+      'avatrade': {
+        'EURUSD': 100000, 'GBPUSD': 100000, 'USDCHF': 100000, 'AUDUSD': 100000,
+        'USDCAD': 100000, 'NZDUSD': 100000, 'USDJPY': 100000,
+        'EURJPY': 100000, 'GBPJPY': 100000, 'EURGBP': 100000, 'EURAUD': 100000, 'AUDJPY': 100000,
+        'XAUUSD': 100, 'USOIL': 1000, 'BTCUSD': 1
+      }
+    };
+
+    return brokerConfig[broker]?.[currencyPair] || 100000; // Default 100k
+  }
+
+  handleRiskTypeChange() {
+    const selectedRisk = document.querySelector('input[name="risk-type"]:checked').value;
+    const customInput = document.getElementById('custom-risk-amount');
+    
+    if (selectedRisk === 'custom') {
+      customInput.style.display = 'block';
+      customInput.focus();
+    } else {
+      customInput.style.display = 'none';
+    }
+  }
+
+  getRiskAmount() {
+    const selectedRisk = document.querySelector('input[name="risk-type"]:checked').value;
+    
+    if (selectedRisk === 'custom') {
+      return parseFloat(document.getElementById('custom-risk-amount').value) || 0;
+    } else {
+      return parseFloat(selectedRisk);
+    }
+  }
+
+  calculateLotSize() {
+    try {
+      const stopDistance = parseFloat(document.getElementById('stop-distance').value) || 0;
+      const riskAmount = this.getRiskAmount();
+      const currencyPair = document.getElementById('currency-pair').value;
+      const broker = document.getElementById('broker').value;
+      
+      if (!stopDistance || !riskAmount) {
+        this.clearResults();
+        return;
+      }
+
+      // Lấy contract size
+      const contractSize = this.getContractSize(broker, currencyPair);
+
+      // Tính lot size trực tiếp từ chênh lệch giá
+      let lotSize;
+      
+      if (currencyPair.includes('JPY')) {
+        // JPY pairs: cần chia cho current price vì quote currency là JPY
+        const currentPrice = this.getCurrentPrice();
+        lotSize = riskAmount / (stopDistance * contractSize / currentPrice);
+      } else {
+        // Major pairs và Gold: quote currency là USD
+        // Với EUR/USD, chênh lệch 0.223 quá lớn, có thể là lỗi input
+        // Thông thường chênh lệch EUR/USD chỉ 0.0050 (50 pips)
+        lotSize = riskAmount / (stopDistance * contractSize);
+      }
+      
+      // Debug log
+      console.log('=== SIMPLE CALCULATION ===');
+      console.log('Currency Pair:', currencyPair);
+      console.log('Stop Distance:', stopDistance);
+      console.log('Risk Amount:', riskAmount);
+      console.log('Contract Size:', contractSize);
+      if (currencyPair.includes('JPY')) {
+        console.log('Current Price (for JPY):', this.getCurrentPrice());
+      }
+      console.log('Calculated Lot Size:', lotSize);
+      console.log('========================');
+
+      // Hiển thị kết quả với nhiều chữ số thập phân hơn
+      if (lotSize < 0.01) {
+        document.getElementById('lot-size').textContent = lotSize.toFixed(4) + ' lots';
+      } else {
+        document.getElementById('lot-size').textContent = lotSize.toFixed(2) + ' lots';
+      }
+
+    } catch (error) {
+      console.error('Lỗi tính toán:', error);
+      this.clearResults();
+    }
+  }
+
+  getCurrentPrice() {
+    try {
+      const currencyPair = document.getElementById('currency-pair').value;
+      
+      // Cố gắng lấy giá hiện tại từ TradingView
+      const priceElements = document.querySelectorAll('[class*="price"], [class*="last"], [data-name="legend-source-item"]');
+      for (let element of priceElements) {
+        const text = element.textContent.trim();
+        const price = parseFloat(text.replace(/[^\d.-]/g, ''));
+        
+        // Kiểm tra giá có hợp lý cho từng cặp tiền không
+        if (price && price > 0) {
+          if (currencyPair.includes('JPY') && price >= 80 && price <= 200) {
+            return price; // JPY pairs: 80-200
+          } else if (currencyPair === 'XAUUSD' && price >= 1500 && price <= 3000) {
+            return price; // Gold: 1500-3000
+          } else if (currencyPair === 'USOIL' && price >= 40 && price <= 120) {
+            return price; // Oil: 40-120
+          } else if (currencyPair === 'BTCUSD' && price >= 15000 && price <= 100000) {
+            return price; // Bitcoin: 15000-100000
+          } else if (!currencyPair.includes('JPY') && !currencyPair.includes('XAU') && !currencyPair.includes('OIL') && !currencyPair.includes('BTC') && price >= 0.5 && price <= 2.0) {
+            return price; // Major pairs: 0.5-2.0
+          }
+        }
+      }
+    } catch (e) {
+      console.log('Không thể lấy giá từ TradingView, dùng giá mặc định');
+    }
+    
+    // Fallback prices theo cặp tiền
+    const currencyPair = document.getElementById('currency-pair').value;
+    const fallbackPrices = {
+      'USDJPY': 147.0,
+      'EURUSD': 1.1000,
+      'GBPUSD': 1.2500,
+      'USDCHF': 0.9000,
+      'AUDUSD': 0.6500,
+      'USDCAD': 1.3500,
+      'NZDUSD': 0.6000,
+      'EURJPY': 162.0,
+      'GBPJPY': 184.0,
+      'EURGBP': 0.8500,
+      'EURAUD': 1.6500,
+      'AUDJPY': 95.0,
+      'XAUUSD': 2000.0,
+      'USOIL': 75.0,
+      'BTCUSD': 45000.0
+    };
+    
+    return fallbackPrices[currencyPair] || 147.0;
+  }
+
+  clearResults() {
+    document.getElementById('lot-size').textContent = '-';
+  }
+
+  // Thêm tính năng drag & drop
+  makeDraggable() {
+    const header = document.getElementById('widget-header');
+    let isDragging = false;
+    let currentX;
+    let currentY;
+    let initialX;
+    let initialY;
+    let xOffset = 0;
+    let yOffset = 0;
+
+    // Lấy vị trí hiện tại từ localStorage nếu có
+    const savedPosition = localStorage.getItem('lot-calculator-position');
+    if (savedPosition) {
+      const position = JSON.parse(savedPosition);
+      this.widget.style.left = position.x + 'px';
+      this.widget.style.top = position.y + 'px';
+      this.widget.style.right = 'auto';
+      xOffset = position.x;
+      yOffset = position.y;
+    }
+
+    header.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', dragEnd);
+
+    function dragStart(e) {
+      initialX = e.clientX - xOffset;
+      initialY = e.clientY - yOffset;
+
+      if (e.target === header || header.contains(e.target)) {
+        isDragging = true;
+        header.style.cursor = 'grabbing';
+      }
+    }
+
+    function drag(e) {
+      if (isDragging) {
+        e.preventDefault();
+        
+        currentX = e.clientX - initialX;
+        currentY = e.clientY - initialY;
+
+        // Giới hạn trong viewport
+        const rect = document.querySelector('#lot-calculator-widget').getBoundingClientRect();
+        const maxX = window.innerWidth - rect.width;
+        const maxY = window.innerHeight - rect.height;
+
+        currentX = Math.max(0, Math.min(currentX, maxX));
+        currentY = Math.max(0, Math.min(currentY, maxY));
+
+        xOffset = currentX;
+        yOffset = currentY;
+
+        const widget = document.querySelector('#lot-calculator-widget');
+        widget.style.left = currentX + 'px';
+        widget.style.top = currentY + 'px';
+        widget.style.right = 'auto';
+      }
+    }
+
+    function dragEnd(e) {
+      if (isDragging) {
+        initialX = currentX;
+        initialY = currentY;
+        isDragging = false;
+        header.style.cursor = 'grab';
+
+        // Lưu vị trí vào localStorage
+        localStorage.setItem('lot-calculator-position', JSON.stringify({
+          x: currentX,
+          y: currentY
+        }));
+      }
+    }
+  }
+}
+
+// Khởi tạo calculator khi trang load
+if (window.location.hostname.includes('tradingview.com')) {
+  new LotCalculator();
+}
