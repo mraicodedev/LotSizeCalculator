@@ -7,13 +7,12 @@ const popupTranslations = {
     step2: "Widget will appear automatically in the top right corner",
     step3: "Enter stop loss difference value",
     step4: "View lot size calculation results",
-    features: "Features:",
-    feature1: "Calculate lot size based on risk amount",
-    feature2: "Support multiple currency pairs",
-    feature3: "Compatible with various brokers",
-    feature4: "User-friendly interface with TradingView",
-    ready: "Extension is ready",
-    openTV: "Open TradingView"
+    ready: "Widget is active on TradingView",
+    openTV: "Start Calculating on TradingView",
+    supportText: "Support this project (optional)",
+    donateLabel: "Donate (EVM wallet)",
+    orVisit: "Or visit:",
+    disclaimer: "No personal data is collected. Donations are completely optional and do not affect functionality."
   },
   ja: {
     title: "ロット計算機",
@@ -22,13 +21,12 @@ const popupTranslations = {
     step2: "ウィジェットが右上に自動的に表示されます",
     step3: "ストップロスの差額を入力",
     step4: "ロットサイズの計算結果を確認",
-    features: "機能:",
-    feature1: "リスク金額に基づいてロットサイズを計算",
-    feature2: "複数の通貨ペアをサポート",
-    feature3: "様々なブローカーに対応",
-    feature4: "TradingViewとの使いやすいインターフェース",
-    ready: "拡張機能の準備完了",
-    openTV: "TradingViewを開く"
+    ready: "ウィジェットはTradingViewで有効です",
+    openTV: "TradingViewで計算を開始",
+    supportText: "このプロジェクトをサポート（任意）",
+    donateLabel: "寄付 (EVMウォレット)",
+    orVisit: "または訪問:",
+    disclaimer: "個人データは収集されません。寄付は完全に任意であり、機能に影響しません。"
   },
   vi: {
     title: "Tính Lot",
@@ -37,13 +35,12 @@ const popupTranslations = {
     step2: "Widget sẽ tự động hiện ở góc phải",
     step3: "Nhập giá trị chênh lệch Stoploss",
     step4: "Xem kết quả tính toán lot size",
-    features: "Tính năng:",
-    feature1: "Tính toán số lot dựa trên số tiền cho risk",
-    feature2: "Hỗ trợ nhiều cặp tiền tệ",
-    feature3: "Tương thích với các loại broker",
-    feature4: "Giao diện thân thiện với TradingView",
-    ready: "Extension đã sẵn sàng",
-    openTV: "Mở TradingView"
+    ready: "Widget đang hoạt động trên TradingView",
+    openTV: "Bắt đầu tính toán trên TradingView",
+    supportText: "Ủng hộ dự án này (tùy chọn)",
+    donateLabel: "Ủng hộ (Ví EVM)",
+    orVisit: "Hoặc truy cập:",
+    disclaimer: "Không thu thập dữ liệu cá nhân. Việc ủng hộ hoàn toàn tự nguyện và không ảnh hưởng đến chức năng."
   }
 };
 
@@ -83,4 +80,23 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('openTradingView').addEventListener('click', () => {
     chrome.tabs.create({ url: 'https://www.tradingview.com/' });
   });
+
+  // Handle wallet address copy in popup
+  const popupWalletAddress = document.getElementById('popup-wallet-address');
+  if (popupWalletAddress) {
+    popupWalletAddress.addEventListener('click', () => {
+      const fullAddress = popupWalletAddress.getAttribute('data-full');
+      navigator.clipboard.writeText(fullAddress).then(() => {
+        const originalText = popupWalletAddress.textContent;
+        popupWalletAddress.textContent = '✓ Copied!';
+        popupWalletAddress.style.color = '#4caf50';
+        setTimeout(() => {
+          popupWalletAddress.textContent = originalText;
+          popupWalletAddress.style.color = '';
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy:', err);
+      });
+    });
+  }
 });

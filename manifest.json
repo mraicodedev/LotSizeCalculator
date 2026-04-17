@@ -1,18 +1,18 @@
 {
   "manifest_version": 3,
-  "name": "TradingView Lot Calculator",
+  "name": "TradingView Lot Size Calculator",
   "version": "1.0.0",
-  "description": "Calculate trading lot size on TradingView",
+  "description": "Calculate lot size and position size directly on TradingView charts based on risk and stop loss.",
   "permissions": [
     "activeTab",
     "scripting"
   ],
   "host_permissions": [
-    "https://*.tradingview.com/*"
+    "https://www.tradingview.com/*"
   ],
   "content_scripts": [
     {
-      "matches": ["https://*.tradingview.com/*"],
+      "matches": ["https://www.tradingview.com/*"],
       "js": ["translations.js", "content.js"],
       "css": ["styles.css"],
       "run_at": "document_end"
@@ -20,11 +20,18 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Lot Calculator"
+    "default_title": "TradingView Lot Size Calculator"
   },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/qr-code.png"],
+      "matches": ["https://www.tradingview.com/*"]
+    }
+  ],
+  "homepage_url": "https://github.com/mraicodedev/LotSizeCalculator"
 }

@@ -10,7 +10,11 @@ const translations = {
     enterAmount: "Enter amount",
     stopDistance: "Stop Distance",
     lotSize: "Lot Size",
-    lots: "lots"
+    lots: "lots",
+    supportText: "Support this project (optional)",
+    donateLabel: "Donate (EVM wallet)",
+    orVisit: "Or visit:",
+    disclaimer: "No personal data is collected. Donations are completely optional and do not affect functionality."
   },
   ja: {
     title: "ロット計算機",
@@ -22,7 +26,11 @@ const translations = {
     enterAmount: "金額を入力",
     stopDistance: "ストップ距離",
     lotSize: "ロットサイズ",
-    lots: "ロット"
+    lots: "ロット",
+    supportText: "このプロジェクトをサポート（任意）",
+    donateLabel: "寄付 (EVMウォレット)",
+    orVisit: "または訪問:",
+    disclaimer: "個人データは収集されません。寄付は完全に任意であり、機能に影響しません。"
   },
   vi: {
     title: "Tính Lot",
@@ -34,7 +42,11 @@ const translations = {
     enterAmount: "Nhập số tiền",
     stopDistance: "Chênh lệch Stop",
     lotSize: "Số lot cần vào",
-    lots: "lots"
+    lots: "lots",
+    supportText: "Ủng hộ dự án này (tùy chọn)",
+    donateLabel: "Ủng hộ (Ví EVM)",
+    orVisit: "Hoặc truy cập:",
+    disclaimer: "Không thu thập dữ liệu cá nhân. Việc ủng hộ hoàn toàn tự nguyện và không ảnh hưởng đến chức năng."
   }
 };
 

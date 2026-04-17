@@ -132,6 +132,26 @@ class LotCalculator {
             <span id="lot-size">-</span>
           </div>
         </div>
+        
+        <div class="support-section">
+          <div class="support-header">
+            <small>❤️ <span data-i18n="supportText">Support this project</span></small>
+          </div>
+          <div class="support-content">
+            <div class="support-text">
+              <small>
+                <strong><span data-i18n="donateLabel">Donate (EVM wallet)</span>:</strong> <span class="wallet-address" id="wallet-address" title="Click to copy full address" data-full="0x531B703B48e17e63Db760D2c1796795aEa123456">0x531B...3456</span><br>
+                <span data-i18n="orVisit">Or visit:</span> <a href="https://github.com/mraicodedev/LotSizeCalculator" target="_blank">GitHub</a>
+              </small>
+            </div>
+            <div class="qr-code">
+              <img src="${chrome.runtime.getURL('icons/qr-code.png')}" alt="QR Code" title="Scan to get wallet address">
+            </div>
+          </div>
+          <div class="disclaimer-text">
+            <em data-i18n="disclaimer">No personal data is collected. Donations are completely optional and do not affect functionality.</em>
+          </div>
+        </div>
       </div>
     `;
 
@@ -220,6 +240,25 @@ class LotCalculator {
         this.calculateLotSize();
       });
     });
+
+    // Handle wallet address copy
+    const walletAddress = document.getElementById('wallet-address');
+    if (walletAddress) {
+      walletAddress.addEventListener('click', () => {
+        const fullAddress = walletAddress.getAttribute('data-full');
+        navigator.clipboard.writeText(fullAddress).then(() => {
+          const originalText = walletAddress.textContent;
+          walletAddress.textContent = '✓ Copied!';
+          walletAddress.style.color = '#4caf50';
+          setTimeout(() => {
+            walletAddress.textContent = originalText;
+            walletAddress.style.color = '';
+          }, 2000);
+        }).catch(err => {
+          console.error('Failed to copy:', err);
+        });
+      });
+    }
   }
 
   toggleWidget() {

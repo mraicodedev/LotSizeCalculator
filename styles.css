@@ -349,6 +349,103 @@
   font-weight: 700;
 }
 
+.support-section {
+  margin-top: 16px;
+  padding: 12px;
+  background: rgba(247, 147, 26, 0.05);
+  border-radius: 6px;
+  border: 1px solid rgba(247, 147, 26, 0.2);
+}
+
+.support-header {
+  text-align: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(247, 147, 26, 0.2);
+}
+
+.support-header small {
+  font-size: 11px;
+  color: #f7931a;
+  font-weight: 600;
+}
+
+.support-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.support-text {
+  flex: 1;
+  text-align: left;
+}
+
+.support-section small {
+  font-size: 10px;
+  line-height: 1.6;
+  color: #868993;
+  display: block;
+}
+
+.qr-code {
+  flex-shrink: 0;
+}
+
+.qr-code img {
+  width: 60px;
+  height: 60px;
+  border-radius: 4px;
+  background: white;
+  padding: 2px;
+  display: block;
+}
+
+.support-section .wallet-address {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  color: #d1d4dc;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: all 0.2s;
+  display: inline;
+  white-space: nowrap;
+}
+
+.support-section .wallet-address:hover {
+  background: rgba(247, 147, 26, 0.2);
+  color: #f7931a;
+}
+
+.support-section a {
+  color: #f7931a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.support-section a:hover {
+  text-decoration: underline;
+}
+
+.disclaimer-text {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(247, 147, 26, 0.2);
+  text-align: center;
+  width: 100%;
+}
+
+.disclaimer-text em {
+  font-size: 9px;
+  line-height: 1.4;
+  color: #868993;
+  opacity: 0.8;
+  font-style: normal;
+  display: block;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   #lot-calculator-widget {
@@ -476,4 +573,17 @@
 
 #lot-calculator-widget[data-theme="light"] #custom-risk-amount::placeholder {
   color: #6a7187;
+}
+
+#lot-calculator-widget[data-theme="light"] .support-section {
+  background: rgba(247, 147, 26, 0.08);
+  border-color: rgba(247, 147, 26, 0.3);
+}
+
+#lot-calculator-widget[data-theme="light"] .support-section small {
+  color: #6a7187;
+}
+
+#lot-calculator-widget[data-theme="light"] .support-section .wallet-address {
+  color: #2a2e39;
 }
