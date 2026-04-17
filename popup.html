@@ -13,7 +13,9 @@
     }
     
     .header {
-      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 20px;
     }
     
@@ -21,6 +23,21 @@
       margin: 0;
       color: #f7931a;
       font-size: 18px;
+    }
+    
+    .lang-selector {
+      background: #131722;
+      border: 1px solid #363a45;
+      border-radius: 4px;
+      color: #d1d4dc;
+      font-size: 11px;
+      padding: 4px 6px;
+      cursor: pointer;
+      outline: none;
+    }
+    
+    .lang-selector:hover {
+      border-color: #f7931a;
     }
     
     .info {
@@ -85,36 +102,37 @@
 </head>
 <body>
   <div class="header">
-    <h2>📊 Lot Calculator</h2>
+    <h2>📊 <span data-i18n="title">Lot Calculator</span></h2>
+    <select id="language-selector" class="lang-selector">
+      <option value="en">EN</option>
+      <option value="ja">日本語</option>
+      <option value="vi">VI</option>
+    </select>
   </div>
   
   <div class="info">
-    <h3>Cách sử dụng:</h3>
-    <p>• Mở trang TradingView</p>
-    <p>• Widget sẽ tự động hiện ở góc phải</p>
-    <p>• Nhập thông tin tài khoản và lệnh</p>
-    <p>• Xem kết quả tính toán lot size</p>
+    <h3 data-i18n="howToUse">Cách sử dụng:</h3>
+    <p>• <span data-i18n="step1">Mở trang TradingView</span></p>
+    <p>• <span data-i18n="step2">Widget sẽ tự động hiện ở góc phải</span></p>
+    <p>• <span data-i18n="step3">Nhập thông tin tài khoản và lệnh</span></p>
+    <p>• <span data-i18n="step4">Xem kết quả tính toán lot size</span></p>
   </div>
   
   <div class="info">
-    <h3>Tính năng:</h3>
-    <p>• Tính toán số lot dựa trên % risk</p>
-    <p>• Hỗ trợ nhiều cặp tiền tệ</p>
-    <p>• Tương thích với các loại sàn</p>
-    <p>• Giao diện thân thiện với TradingView</p>
+    <h3 data-i18n="features">Tính năng:</h3>
+    <p>• <span data-i18n="feature1">Tính toán số lot dựa trên % risk</span></p>
+    <p>• <span data-i18n="feature2">Hỗ trợ nhiều cặp tiền tệ</span></p>
+    <p>• <span data-i18n="feature3">Tương thích với các loại sàn</span></p>
+    <p>• <span data-i18n="feature4">Giao diện thân thiện với TradingView</span></p>
   </div>
   
   <div class="status">
-    <span class="status-text">Extension đã sẵn sàng</span>
+    <span class="status-text" data-i18n="ready">Extension đã sẵn sàng</span>
     <div class="status-indicator"></div>
   </div>
   
-  <button class="button" id="openTradingView">Mở TradingView</button>
+  <button class="button" id="openTradingView" data-i18n="openTV">Mở TradingView</button>
   
-  <script>
-    document.getElementById('openTradingView').addEventListener('click', () => {
-      chrome.tabs.create({ url: 'https://www.tradingview.com/' });
-    });
-  </script>
+  <script src="popup.js"></script>
 </body>
 </html>

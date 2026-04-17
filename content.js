@@ -3,7 +3,7 @@ class LotCalculator {
   constructor() {
     this.widget = null;
     this.isVisible = true;
-    this.currentLang = localStorage.getItem('lot-calculator-lang') || 'vi';
+    this.currentLang = localStorage.getItem('lot-calculator-lang') || 'en';
     this.translations = translations;
     this.init();
   }
@@ -300,10 +300,10 @@ class LotCalculator {
   loadLanguage() {
     const savedLang = localStorage.getItem('lot-calculator-lang');
     
-    // Nếu chưa có trong localStorage, set mặc định là VI
+    // Nếu chưa có trong localStorage, set mặc định là EN
     if (!savedLang) {
-      this.currentLang = 'vi';
-      localStorage.setItem('lot-calculator-lang', 'vi');
+      this.currentLang = 'en';
+      localStorage.setItem('lot-calculator-lang', 'en');
     } else {
       this.currentLang = savedLang;
     }
