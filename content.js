@@ -179,13 +179,9 @@ class LotCalculator {
       const widgetTitle = document.getElementById('widget-title');
       if (widgetTitle) {
         const iconUrl = chrome.runtime.getURL('icons/icon48.png');
-        console.log('Icon URL:', iconUrl);
         const iconHTML = `<img src="${iconUrl}" alt="Icon" class="header-icon">`;
         const currentText = widgetTitle.textContent;
         widgetTitle.innerHTML = iconHTML + currentText;
-        console.log('Icon added to header');
-      } else {
-        console.error('Widget title not found');
       }
     }, 100);
 
@@ -203,6 +199,9 @@ class LotCalculator {
     
     // Add auto-detect symbol from TradingView
     this.setupSymbolDetection();
+    
+    // Auto-fill stop distance from Long/Short Position dialog
+    this.setupPositionDialogDetection();
     
     // Auto-fill current price if possible
     this.autoFillCurrentPrice();
@@ -442,7 +441,6 @@ class LotCalculator {
           }
         }
       } catch (e) {
-        console.log('Cannot auto-fill current price');
         // Set default stop distance
         document.getElementById('stop-distance').value = 0.0050;
       }
@@ -583,22 +581,8 @@ class LotCalculator {
         lotSize = riskAmount / (stopDistance * contractSize / currentPrice);
       } else {
         // Major pairs and Gold: quote currency is USD
-        // For EUR/USD, difference of 0.223 is too large, might be input error
-        // Typically EUR/USD difference is only 0.0050 (50 pips)
         lotSize = riskAmount / (stopDistance * contractSize);
       }
-      
-      // Debug log
-      console.log('=== SIMPLE CALCULATION ===');
-      console.log('Currency Pair:', currencyPair);
-      console.log('Stop Distance:', stopDistance);
-      console.log('Risk Amount:', riskAmount);
-      console.log('Contract Size:', contractSize);
-      if (currencyPair.includes('JPY')) {
-        console.log('Current Price (for JPY):', this.getCurrentPrice());
-      }
-      console.log('Calculated Lot Size:', lotSize);
-      console.log('========================');
 
       // Display result with more decimal places
       if (lotSize < 0.01) {
@@ -755,24 +739,128 @@ class LotCalculator {
           const dropdown = document.getElementById('currency-pair');
           if (dropdown && dropdown.value !== mappedSymbol) {
             dropdown.value = mappedSymbol;
-            console.log('🎯 Auto-detected symbol:', symbol, '→', mappedSymbol);
             // Trigger calculation if enough information
             if (document.getElementById('stop-distance').value) {
               this.calculateLotSize();
             }
           }
-        } else {
-          console.log('⚠️ Symbol not mapped:', symbol);
         }
       }
     } catch (error) {
-      console.log('Symbol detection error:', error);
+      // Symbol detection error - silently ignore
+    }
+  }
+
+  // Auto-detect and fill stop distance from Long/Short Position dialog
+  setupPositionDialogDetection() {
+    // Method 1: Use MutationObserver to detect when position dialog opens
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType === 1) { // Element node
+            // Check if this is a position dialog by data-dialog-name attribute
+            const dialogName = node.getAttribute && node.getAttribute('data-dialog-name');
+            
+            if (dialogName === 'Long position' || dialogName === 'Short position') {
+              // Wait a bit for dialog to fully render
+              setTimeout(() => {
+                this.extractStopDistanceFromDialog(node);
+              }, 300);
+            }
+            
+            // Also check children for dialog
+            if (node.querySelector) {
+              const childDialog = node.querySelector('[data-dialog-name="Long position"], [data-dialog-name="Short position"]');
+              if (childDialog) {
+                setTimeout(() => {
+                  this.extractStopDistanceFromDialog(childDialog);
+                }, 300);
+              }
+            }
+          }
+        });
+      });
+    });
+
+    // Start observing
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    // Method 2: Check if dialog already exists
+    setTimeout(() => {
+      const existingDialog = document.querySelector('[data-dialog-name="Long position"], [data-dialog-name="Short position"]');
+      if (existingDialog) {
+        this.extractStopDistanceFromDialog(existingDialog);
+      }
+    }, 1000);
+
+    // Method 3: Listen for clicks on the page to detect dialog opening
+    document.addEventListener('click', () => {
+      setTimeout(() => {
+        const dialog = document.querySelector('[data-dialog-name="Long position"], [data-dialog-name="Short position"]');
+        if (dialog) {
+          this.extractStopDistanceFromDialog(dialog);
+        }
+      }, 500);
+    }, true);
+  }
+
+  extractStopDistanceFromDialog(dialogElement) {
+    try {
+      // Find Entry Price - support both Long and Short
+      let entryPriceInput = dialogElement.querySelector('input[data-name="Risk/rewardlongEntryPrice"]');
+      if (!entryPriceInput) {
+        entryPriceInput = dialogElement.querySelector('input[data-name="Risk/rewardshortEntryPrice"]');
+      }
+      const entryPrice = entryPriceInput ? parseFloat(entryPriceInput.value) : null;
+      
+      // Find Stop Level Price - support both Long and Short
+      let stopPriceInput = dialogElement.querySelector('input[data-name="Risk/rewardlongStopLevelPrice"]');
+      if (!stopPriceInput) {
+        stopPriceInput = dialogElement.querySelector('input[data-name="Risk/rewardshortStopLevelPrice"]');
+      }
+      const stopPrice = stopPriceInput ? parseFloat(stopPriceInput.value) : null;
+
+      // Calculate and fill stop distance
+      if (entryPrice && stopPrice && entryPrice !== stopPrice) {
+        const stopDistance = Math.abs(entryPrice - stopPrice);
+
+        // Fill into widget
+        const stopDistanceInput = document.getElementById('stop-distance');
+        if (stopDistanceInput) {
+          stopDistanceInput.value = stopDistance;
+          
+          // Trigger calculation
+          this.calculateLotSize();
+        }
+      }
+
+      // Also listen for changes in the dialog inputs (only add listener once)
+      if (entryPriceInput && !entryPriceInput.hasAttribute('data-listener-added')) {
+        entryPriceInput.setAttribute('data-listener-added', 'true');
+        entryPriceInput.addEventListener('input', () => {
+          setTimeout(() => this.extractStopDistanceFromDialog(dialogElement), 200);
+        });
+      }
+      
+      if (stopPriceInput && !stopPriceInput.hasAttribute('data-listener-added')) {
+        stopPriceInput.setAttribute('data-listener-added', 'true');
+        stopPriceInput.addEventListener('input', () => {
+          setTimeout(() => this.extractStopDistanceFromDialog(dialogElement), 200);
+        });
+      }
+
+    } catch (error) {
+      console.error('Error extracting stop distance:', error);
     }
   }
 
   // Add drag & drop functionality
   makeDraggable() {
     const header = document.getElementById('widget-header');
+    const widget = document.getElementById('lot-calculator-widget');
     let isDragging = false;
     let currentX;
     let currentY;
@@ -785,36 +873,28 @@ class LotCalculator {
     const savedPosition = localStorage.getItem('lot-calculator-position');
     if (savedPosition) {
       const position = JSON.parse(savedPosition);
-      this.widget.style.left = position.x + 'px';
-      this.widget.style.top = position.y + 'px';
-      this.widget.style.right = 'auto';
+      widget.style.left = position.x + 'px';
+      widget.style.top = position.y + 'px';
+      widget.style.right = 'auto';
       xOffset = position.x;
       yOffset = position.y;
     }
 
-    header.addEventListener('mousedown', dragStart);
-    document.addEventListener('mousemove', drag);
-    document.addEventListener('mouseup', dragEnd);
-
-    function dragStart(e) {
-      initialX = e.clientX - xOffset;
-      initialY = e.clientY - yOffset;
-
-      if (e.target === header || header.contains(e.target)) {
-        isDragging = true;
-        header.style.cursor = 'grabbing';
-      }
-    }
-
-    function drag(e) {
+    // Use capture phase and stop propagation to prevent conflicts with TradingView
+    header.addEventListener('mousedown', dragStart, true);
+    
+    // Only listen on widget for move and up events
+    const dragMove = (e) => {
       if (isDragging) {
         e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
         
         currentX = e.clientX - initialX;
         currentY = e.clientY - initialY;
 
         // Limit within viewport
-        const rect = document.querySelector('#lot-calculator-widget').getBoundingClientRect();
+        const rect = widget.getBoundingClientRect();
         const maxX = window.innerWidth - rect.width;
         const maxY = window.innerHeight - rect.height;
 
@@ -824,15 +904,18 @@ class LotCalculator {
         xOffset = currentX;
         yOffset = currentY;
 
-        const widget = document.querySelector('#lot-calculator-widget');
         widget.style.left = currentX + 'px';
         widget.style.top = currentY + 'px';
         widget.style.right = 'auto';
       }
-    }
+    };
 
-    function dragEnd() {
+    const dragEnd = (e) => {
       if (isDragging) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
         initialX = currentX;
         initialY = currentY;
         isDragging = false;
@@ -843,6 +926,33 @@ class LotCalculator {
           x: currentX,
           y: currentY
         }));
+        
+        // Remove global listeners
+        document.removeEventListener('mousemove', dragMove, true);
+        document.removeEventListener('mouseup', dragEnd, true);
+      }
+    };
+
+    function dragStart(e) {
+      // Only start drag if clicking on header (not on buttons or selects)
+      if (e.target === header || 
+          e.target.closest('h3') || 
+          (header.contains(e.target) && 
+           !e.target.closest('button') && 
+           !e.target.closest('select'))) {
+        
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        initialX = e.clientX - xOffset;
+        initialY = e.clientY - yOffset;
+        isDragging = true;
+        header.style.cursor = 'grabbing';
+        
+        // Add global listeners only when dragging
+        document.addEventListener('mousemove', dragMove, true);
+        document.addEventListener('mouseup', dragEnd, true);
       }
     }
   }
