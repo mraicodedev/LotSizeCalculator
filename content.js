@@ -9,7 +9,7 @@ class LotCalculator {
   }
 
   init() {
-    // Đợi trang load xong
+    // Wait for page to load
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => this.createWidget());
     } else {
@@ -18,7 +18,7 @@ class LotCalculator {
   }
 
   createWidget() {
-    // Tạo widget calculator đơn giản
+    // Create simple calculator widget
     this.widget = document.createElement('div');
     this.widget.id = 'lot-calculator-widget';
     this.widget.innerHTML = `
@@ -135,7 +135,7 @@ class LotCalculator {
       </div>
     `;
 
-    // Thêm vào trang
+    // Add to page
     document.body.appendChild(this.widget);
 
     // Bind events
@@ -147,13 +147,13 @@ class LotCalculator {
     // Load saved language
     this.loadLanguage();
     
-    // Thêm drag functionality
+    // Add drag functionality
     this.makeDraggable();
     
-    // Thêm auto-detect symbol từ TradingView
+    // Add auto-detect symbol from TradingView
     this.setupSymbolDetection();
     
-    // Auto-fill giá hiện tại nếu có thể
+    // Auto-fill current price if possible
     this.autoFillCurrentPrice();
   }
 
@@ -173,7 +173,7 @@ class LotCalculator {
       this.changeLanguage(e.target.value);
     });
 
-    // Auto calculate khi thay đổi bất kỳ input nào
+    // Auto calculate when any input changes
     const inputs = ['stop-distance', 'custom-risk-amount'];
     inputs.forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
@@ -181,7 +181,7 @@ class LotCalculator {
       });
     });
 
-    // Auto calculate khi thay đổi dropdown
+    // Auto calculate when dropdown changes
     const selects = ['currency-pair', 'broker'];
     selects.forEach(id => {
       document.getElementById(id).addEventListener('change', () => {
@@ -193,12 +193,12 @@ class LotCalculator {
     document.getElementById('auto-detect').addEventListener('change', (e) => {
       const dropdown = document.getElementById('currency-pair');
       if (e.target.checked) {
-        // Bật auto - disable dropdown và detect ngay
+        // Enable auto - disable dropdown and detect immediately
         dropdown.disabled = true;
         dropdown.style.opacity = '0.6';
         this.detectAndUpdateSymbol();
       } else {
-        // Tắt auto - enable dropdown
+        // Disable auto - enable dropdown
         dropdown.disabled = false;
         dropdown.style.opacity = '1';
       }
@@ -212,7 +212,7 @@ class LotCalculator {
       dropdown.style.opacity = '0.6';
     }
 
-    // Handle radio buttons cho risk amount
+    // Handle radio buttons for risk amount
     const radioButtons = document.querySelectorAll('input[name="risk-type"]');
     radioButtons.forEach(radio => {
       radio.addEventListener('change', () => {
@@ -300,7 +300,7 @@ class LotCalculator {
   loadLanguage() {
     const savedLang = localStorage.getItem('lot-calculator-lang');
     
-    // Nếu chưa có trong localStorage, set mặc định là EN
+    // If not in localStorage, set default to EN
     if (!savedLang) {
       this.currentLang = 'en';
       localStorage.setItem('lot-calculator-lang', 'en');
@@ -319,24 +319,24 @@ class LotCalculator {
   }
 
   autoFillCurrentPrice() {
-    // Cố gắng lấy giá hiện tại từ TradingView và set stop distance mặc định
+    // Try to get current price from TradingView and set default stop distance
     setTimeout(() => {
       try {
-        // Tìm element chứa giá hiện tại
+        // Find element containing current price
         const priceElements = document.querySelectorAll('[class*="price"], [class*="last"], [data-name="legend-source-item"]');
         for (let element of priceElements) {
           const text = element.textContent.trim();
           const price = parseFloat(text.replace(/[^\d.-]/g, ''));
-          if (price && price > 0 && price < 10) { // Giá hợp lý cho forex
-            // Set chênh lệch mặc định dựa trên cặp tiền
+          if (price && price > 0 && price < 10) { // Reasonable price for forex
+            // Set default distance based on currency pair
             const currencyPair = document.getElementById('currency-pair').value;
             let defaultDistance;
             if (currencyPair === 'XAUUSD') {
-              defaultDistance = 0.5; // $0.5 cho gold
+              defaultDistance = 0.5; // $0.5 for gold
             } else if (currencyPair.includes('JPY')) {
-              defaultDistance = 0.50; // 50 pips cho JPY pairs
+              defaultDistance = 0.50; // 50 pips for JPY pairs
             } else {
-              defaultDistance = 0.0050; // 50 pips cho major pairs
+              defaultDistance = 0.0050; // 50 pips for major pairs
             }
             
             document.getElementById('stop-distance').value = defaultDistance;
@@ -345,14 +345,14 @@ class LotCalculator {
           }
         }
       } catch (e) {
-        console.log('Không thể tự động lấy giá hiện tại');
+        console.log('Cannot auto-fill current price');
         // Set default stop distance
         document.getElementById('stop-distance').value = 0.0050;
       }
     }, 3000);
   }
 
-  // Lấy contract size tự động theo broker và cặp tiền
+  // Get contract size automatically by broker and currency pair
   getContractSize(broker, currencyPair) {
     const brokerConfig = {
       'exness': {
@@ -442,20 +442,20 @@ class LotCalculator {
         return;
       }
 
-      // Lấy contract size
+      // Get contract size
       const contractSize = this.getContractSize(broker, currencyPair);
 
-      // Tính lot size trực tiếp từ chênh lệch giá
+      // Calculate lot size directly from price difference
       let lotSize;
       
       if (currencyPair.includes('JPY')) {
-        // JPY pairs: cần chia cho current price vì quote currency là JPY
+        // JPY pairs: need to divide by current price because quote currency is JPY
         const currentPrice = this.getCurrentPrice();
         lotSize = riskAmount / (stopDistance * contractSize / currentPrice);
       } else {
-        // Major pairs và Gold: quote currency là USD
-        // Với EUR/USD, chênh lệch 0.223 quá lớn, có thể là lỗi input
-        // Thông thường chênh lệch EUR/USD chỉ 0.0050 (50 pips)
+        // Major pairs and Gold: quote currency is USD
+        // For EUR/USD, difference of 0.223 is too large, might be input error
+        // Typically EUR/USD difference is only 0.0050 (50 pips)
         lotSize = riskAmount / (stopDistance * contractSize);
       }
       
@@ -471,7 +471,7 @@ class LotCalculator {
       console.log('Calculated Lot Size:', lotSize);
       console.log('========================');
 
-      // Hiển thị kết quả với nhiều chữ số thập phân hơn
+      // Display result with more decimal places
       if (lotSize < 0.01) {
         document.getElementById('lot-size').textContent = lotSize.toFixed(4) + ' lots';
       } else {
@@ -479,7 +479,7 @@ class LotCalculator {
       }
 
     } catch (error) {
-      console.error('Lỗi tính toán:', error);
+      console.error('Calculation error:', error);
       this.clearResults();
     }
   }
@@ -488,13 +488,13 @@ class LotCalculator {
     try {
       const currencyPair = document.getElementById('currency-pair').value;
       
-      // Cố gắng lấy giá hiện tại từ TradingView
+      // Try to get current price from TradingView
       const priceElements = document.querySelectorAll('[class*="price"], [class*="last"], [data-name="legend-source-item"]');
       for (let element of priceElements) {
         const text = element.textContent.trim();
         const price = parseFloat(text.replace(/[^\d.-]/g, ''));
         
-        // Kiểm tra giá có hợp lý cho từng cặp tiền không
+        // Check if price is reasonable for each currency pair
         if (price && price > 0) {
           if (currencyPair.includes('JPY') && price >= 80 && price <= 200) {
             return price; // JPY pairs: 80-200
@@ -510,10 +510,10 @@ class LotCalculator {
         }
       }
     } catch (e) {
-      console.log('Không thể lấy giá từ TradingView, dùng giá mặc định');
+      console.log('Cannot get price from TradingView, using default price');
     }
     
-    // Fallback prices theo cặp tiền
+    // Fallback prices by currency pair
     const currencyPair = document.getElementById('currency-pair').value;
     const fallbackPrices = {
       'USDJPY': 147.0,
@@ -540,24 +540,24 @@ class LotCalculator {
     document.getElementById('lot-size').textContent = '-';
   }
 
-  // Tự động nhận diện symbol từ TradingView
+  // Auto-detect symbol from TradingView
   setupSymbolDetection() {
-    // Lắng nghe click trên watchlist và chart
+    // Listen to clicks on watchlist and chart
     document.addEventListener('click', (e) => {
-      // Chỉ detect nếu auto được bật
+      // Only detect if auto is enabled
       const autoDetect = document.getElementById('auto-detect');
       if (!autoDetect || !autoDetect.checked) return;
 
-      // Check nếu click vào watchlist item hoặc symbol
+      // Check if clicked on watchlist item or symbol
       const target = e.target.closest('[data-symbol], [class*="symbol"], [class*="row"]');
       if (target) {
         setTimeout(() => {
           this.detectAndUpdateSymbol();
-        }, 100); // Giảm delay xuống 100ms
+        }, 100); // Reduce delay to 100ms
       }
-    }, true); // Use capture phase để bắt sớm hơn
+    }, true); // Use capture phase to catch earlier
 
-    // Check symbol ngay khi load (nếu auto được bật)
+    // Check symbol immediately on load (if auto is enabled)
     setTimeout(() => {
       const autoDetect = document.getElementById('auto-detect');
       if (autoDetect && autoDetect.checked) {
@@ -570,7 +570,7 @@ class LotCalculator {
     try {
       let symbol = null;
 
-      // Phương pháp 1: Từ chart header (nhanh nhất)
+      // Method 1: From chart header (fastest)
       const chartHeader = document.querySelector('[class*="chart-container"] [class*="symbol"]');
       if (chartHeader) {
         const text = chartHeader.textContent.trim();
@@ -580,7 +580,7 @@ class LotCalculator {
         }
       }
 
-      // Phương pháp 2: Từ title
+      // Method 2: From title
       if (!symbol) {
         const titleMatch = document.title.match(/([A-Z]{3,})/);
         if (titleMatch) {
@@ -588,7 +588,7 @@ class LotCalculator {
         }
       }
 
-      // Phương pháp 3: Từ active watchlist item
+      // Method 3: From active watchlist item
       if (!symbol) {
         const activeItem = document.querySelector('[class*="active"] [data-symbol], [class*="selected"] [data-symbol]');
         if (activeItem) {
@@ -596,7 +596,7 @@ class LotCalculator {
         }
       }
 
-      // Phương pháp 4: Từ bất kỳ text nào có chứa symbol
+      // Method 4: From any text containing symbol
       if (!symbol) {
         const allText = document.body.innerText;
         const symbols = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD',
@@ -614,7 +614,7 @@ class LotCalculator {
         // Normalize symbol (remove spaces, special chars)
         symbol = symbol.replace(/[^A-Z]/g, '').toUpperCase();
         
-        // Map symbol sang format của extension (bao gồm aliases)
+        // Map symbol to extension format (including aliases)
         const symbolMap = {
           'EURUSD': 'EURUSD',
           'GBPUSD': 'GBPUSD', 
@@ -645,7 +645,7 @@ class LotCalculator {
           if (dropdown && dropdown.value !== mappedSymbol) {
             dropdown.value = mappedSymbol;
             console.log('🎯 Auto-detected symbol:', symbol, '→', mappedSymbol);
-            // Trigger calculation nếu có đủ thông tin
+            // Trigger calculation if enough information
             if (document.getElementById('stop-distance').value) {
               this.calculateLotSize();
             }
@@ -659,7 +659,7 @@ class LotCalculator {
     }
   }
 
-  // Thêm tính năng drag & drop
+  // Add drag & drop functionality
   makeDraggable() {
     const header = document.getElementById('widget-header');
     let isDragging = false;
@@ -670,7 +670,7 @@ class LotCalculator {
     let xOffset = 0;
     let yOffset = 0;
 
-    // Lấy vị trí hiện tại từ localStorage nếu có
+    // Get current position from localStorage if available
     const savedPosition = localStorage.getItem('lot-calculator-position');
     if (savedPosition) {
       const position = JSON.parse(savedPosition);
@@ -702,7 +702,7 @@ class LotCalculator {
         currentX = e.clientX - initialX;
         currentY = e.clientY - initialY;
 
-        // Giới hạn trong viewport
+        // Limit within viewport
         const rect = document.querySelector('#lot-calculator-widget').getBoundingClientRect();
         const maxX = window.innerWidth - rect.width;
         const maxY = window.innerHeight - rect.height;
@@ -720,14 +720,14 @@ class LotCalculator {
       }
     }
 
-    function dragEnd(e) {
+    function dragEnd() {
       if (isDragging) {
         initialX = currentX;
         initialY = currentY;
         isDragging = false;
         header.style.cursor = 'grab';
 
-        // Lưu vị trí vào localStorage
+        // Save position to localStorage
         localStorage.setItem('lot-calculator-position', JSON.stringify({
           x: currentX,
           y: currentY
@@ -737,7 +737,7 @@ class LotCalculator {
   }
 }
 
-// Khởi tạo calculator khi trang load
+// Initialize calculator when page loads
 if (window.location.hostname.includes('tradingview.com')) {
   new LotCalculator();
 }

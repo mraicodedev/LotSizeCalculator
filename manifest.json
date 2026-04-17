@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TradingView Lot Calculator",
   "version": "1.0.0",
-  "description": "Tính toán số lot trading trên TradingView",
+  "description": "Calculate trading lot size on TradingView",
   "permissions": [
     "activeTab",
     "scripting"
