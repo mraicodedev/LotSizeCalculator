@@ -22,7 +22,10 @@ class LotCalculator {
     this.widget.innerHTML = `
       <div class="lot-calc-header" id="widget-header">
         <h3>📊 Lot Calculator</h3>
-        <button id="lot-calc-toggle" class="toggle-btn">−</button>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-btn" title="Toggle Dark/Light Mode">🌙</button>
+          <button id="lot-calc-toggle" class="toggle-btn">−</button>
+        </div>
       </div>
       <div class="lot-calc-content">
         <div class="input-row">
@@ -123,6 +126,9 @@ class LotCalculator {
     // Bind events
     this.bindEvents();
     
+    // Load saved theme
+    this.loadTheme();
+    
     // Thêm drag functionality
     this.makeDraggable();
     
@@ -137,6 +143,11 @@ class LotCalculator {
     // Toggle widget
     document.getElementById('lot-calc-toggle').addEventListener('click', () => {
       this.toggleWidget();
+    });
+
+    // Toggle theme
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      this.toggleTheme();
     });
 
     // Auto calculate khi thay đổi bất kỳ input nào
@@ -201,6 +212,31 @@ class LotCalculator {
       toggleBtn.textContent = '−';
       this.isVisible = true;
     }
+  }
+
+  toggleTheme() {
+    const widget = document.getElementById('lot-calculator-widget');
+    const themeBtn = document.getElementById('theme-toggle');
+    const currentTheme = widget.getAttribute('data-theme') || 'dark';
+    
+    if (currentTheme === 'dark') {
+      widget.setAttribute('data-theme', 'light');
+      themeBtn.textContent = '☀️';
+      localStorage.setItem('lot-calculator-theme', 'light');
+    } else {
+      widget.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '🌙';
+      localStorage.setItem('lot-calculator-theme', 'dark');
+    }
+  }
+
+  loadTheme() {
+    const savedTheme = localStorage.getItem('lot-calculator-theme') || 'dark';
+    const widget = document.getElementById('lot-calculator-widget');
+    const themeBtn = document.getElementById('theme-toggle');
+    
+    widget.setAttribute('data-theme', savedTheme);
+    themeBtn.textContent = savedTheme === 'light' ? '☀️' : '🌙';
   }
 
   autoFillCurrentPrice() {
