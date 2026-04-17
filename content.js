@@ -28,23 +28,29 @@ class LotCalculator {
         <div class="input-row">
           <div class="input-group half">
             <label>Cặp tiền:</label>
-            <select id="currency-pair">
-              <option value="EURUSD">EUR/USD</option>
-              <option value="GBPUSD">GBP/USD</option>
-              <option value="USDJPY">USD/JPY</option>
-              <option value="USDCHF">USD/CHF</option>
-              <option value="AUDUSD">AUD/USD</option>
-              <option value="USDCAD">USD/CAD</option>
-              <option value="NZDUSD">NZD/USD</option>
-              <option value="EURJPY">EUR/JPY</option>
-              <option value="GBPJPY">GBP/JPY</option>
-              <option value="EURGBP">EUR/GBP</option>
-              <option value="EURAUD">EUR/AUD</option>
-              <option value="AUDJPY">AUD/JPY</option>
-              <option value="XAUUSD">XAU/USD</option>
-              <option value="USOIL">US OIL</option>
-              <option value="BTCUSD">BTC/USD</option>
-            </select>
+            <div class="currency-pair-wrapper">
+              <label class="auto-checkbox">
+                <input type="checkbox" id="auto-detect" checked>
+                <span>Auto</span>
+              </label>
+              <select id="currency-pair">
+                <option value="EURUSD">EUR/USD</option>
+                <option value="GBPUSD">GBP/USD</option>
+                <option value="USDJPY">USD/JPY</option>
+                <option value="USDCHF">USD/CHF</option>
+                <option value="AUDUSD">AUD/USD</option>
+                <option value="USDCAD">USD/CAD</option>
+                <option value="NZDUSD">NZD/USD</option>
+                <option value="EURJPY">EUR/JPY</option>
+                <option value="GBPJPY">GBP/JPY</option>
+                <option value="EURGBP">EUR/GBP</option>
+                <option value="EURAUD">EUR/AUD</option>
+                <option value="AUDJPY">AUD/JPY</option>
+                <option value="XAUUSD">XAU/USD</option>
+                <option value="USOIL">US OIL</option>
+                <option value="BTCUSD">BTC/USD</option>
+              </select>
+            </div>
           </div>
           
           <div class="input-group half">
@@ -120,6 +126,9 @@ class LotCalculator {
     // Thêm drag functionality
     this.makeDraggable();
     
+    // Thêm auto-detect symbol từ TradingView
+    this.setupSymbolDetection();
+    
     // Auto-fill giá hiện tại nếu có thể
     this.autoFillCurrentPrice();
   }
@@ -145,6 +154,29 @@ class LotCalculator {
         this.calculateLotSize();
       });
     });
+
+    // Handle auto-detect checkbox
+    document.getElementById('auto-detect').addEventListener('change', (e) => {
+      const dropdown = document.getElementById('currency-pair');
+      if (e.target.checked) {
+        // Bật auto - disable dropdown và detect ngay
+        dropdown.disabled = true;
+        dropdown.style.opacity = '0.6';
+        this.detectAndUpdateSymbol();
+      } else {
+        // Tắt auto - enable dropdown
+        dropdown.disabled = false;
+        dropdown.style.opacity = '1';
+      }
+    });
+
+    // Set initial state
+    const autoDetect = document.getElementById('auto-detect');
+    const dropdown = document.getElementById('currency-pair');
+    if (autoDetect.checked) {
+      dropdown.disabled = true;
+      dropdown.style.opacity = '0.6';
+    }
 
     // Handle radio buttons cho risk amount
     const radioButtons = document.querySelectorAll('input[name="risk-type"]');
@@ -391,6 +423,125 @@ class LotCalculator {
 
   clearResults() {
     document.getElementById('lot-size').textContent = '-';
+  }
+
+  // Tự động nhận diện symbol từ TradingView
+  setupSymbolDetection() {
+    // Lắng nghe click trên watchlist và chart
+    document.addEventListener('click', (e) => {
+      // Chỉ detect nếu auto được bật
+      const autoDetect = document.getElementById('auto-detect');
+      if (!autoDetect || !autoDetect.checked) return;
+
+      // Check nếu click vào watchlist item hoặc symbol
+      const target = e.target.closest('[data-symbol], [class*="symbol"], [class*="row"]');
+      if (target) {
+        setTimeout(() => {
+          this.detectAndUpdateSymbol();
+        }, 100); // Giảm delay xuống 100ms
+      }
+    }, true); // Use capture phase để bắt sớm hơn
+
+    // Check symbol ngay khi load (nếu auto được bật)
+    setTimeout(() => {
+      const autoDetect = document.getElementById('auto-detect');
+      if (autoDetect && autoDetect.checked) {
+        this.detectAndUpdateSymbol();
+      }
+    }, 2000);
+  }
+
+  detectAndUpdateSymbol() {
+    try {
+      let symbol = null;
+
+      // Phương pháp 1: Từ chart header (nhanh nhất)
+      const chartHeader = document.querySelector('[class*="chart-container"] [class*="symbol"]');
+      if (chartHeader) {
+        const text = chartHeader.textContent.trim();
+        const match = text.match(/([A-Z]{3,})/);
+        if (match) {
+          symbol = match[1];
+        }
+      }
+
+      // Phương pháp 2: Từ title
+      if (!symbol) {
+        const titleMatch = document.title.match(/([A-Z]{3,})/);
+        if (titleMatch) {
+          symbol = titleMatch[1];
+        }
+      }
+
+      // Phương pháp 3: Từ active watchlist item
+      if (!symbol) {
+        const activeItem = document.querySelector('[class*="active"] [data-symbol], [class*="selected"] [data-symbol]');
+        if (activeItem) {
+          symbol = activeItem.getAttribute('data-symbol') || activeItem.textContent.trim();
+        }
+      }
+
+      // Phương pháp 4: Từ bất kỳ text nào có chứa symbol
+      if (!symbol) {
+        const allText = document.body.innerText;
+        const symbols = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD',
+                        'EURJPY', 'GBPJPY', 'EURGBP', 'EURAUD', 'AUDJPY',
+                        'XAUUSD', 'USOIL', 'BTCUSD', 'CRUDE', 'WTI'];
+        for (let sym of symbols) {
+          if (allText.includes(sym)) {
+            symbol = sym;
+            break;
+          }
+        }
+      }
+
+      if (symbol) {
+        // Normalize symbol (remove spaces, special chars)
+        symbol = symbol.replace(/[^A-Z]/g, '').toUpperCase();
+        
+        // Map symbol sang format của extension (bao gồm aliases)
+        const symbolMap = {
+          'EURUSD': 'EURUSD',
+          'GBPUSD': 'GBPUSD', 
+          'USDJPY': 'USDJPY',
+          'USDCHF': 'USDCHF',
+          'AUDUSD': 'AUDUSD',
+          'USDCAD': 'USDCAD',
+          'NZDUSD': 'NZDUSD',
+          'EURJPY': 'EURJPY',
+          'GBPJPY': 'GBPJPY',
+          'EURGBP': 'EURGBP',
+          'EURAUD': 'EURAUD',
+          'AUDJPY': 'AUDJPY',
+          'XAUUSD': 'XAUUSD',
+          'GOLD': 'XAUUSD',
+          'USOIL': 'USOIL',
+          'CRUDE': 'USOIL',
+          'WTI': 'USOIL',
+          'CL': 'USOIL',
+          'BTCUSD': 'BTCUSD',
+          'BITCOIN': 'BTCUSD',
+          'BTC': 'BTCUSD'
+        };
+
+        const mappedSymbol = symbolMap[symbol];
+        if (mappedSymbol) {
+          const dropdown = document.getElementById('currency-pair');
+          if (dropdown && dropdown.value !== mappedSymbol) {
+            dropdown.value = mappedSymbol;
+            console.log('🎯 Auto-detected symbol:', symbol, '→', mappedSymbol);
+            // Trigger calculation nếu có đủ thông tin
+            if (document.getElementById('stop-distance').value) {
+              this.calculateLotSize();
+            }
+          }
+        } else {
+          console.log('⚠️ Symbol not mapped:', symbol);
+        }
+      }
+    } catch (error) {
+      console.log('Symbol detection error:', error);
+    }
   }
 
   // Thêm tính năng drag & drop

@@ -95,6 +95,7 @@
   box-sizing: border-box;
   text-align: center;
   font-weight: 600;
+  height: 35px;
 }
 
 .input-group input:focus,
@@ -109,6 +110,58 @@
   font-weight: normal;
 }
 
+.currency-pair-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.auto-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 8px 10px;
+  background: #131722;
+  border: 1px solid #363a45;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  height: 35px;
+}
+
+.auto-checkbox:hover {
+  background: rgba(247, 147, 26, 0.1);
+}
+
+.auto-checkbox input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: #f7931a;
+}
+
+.auto-checkbox span {
+  color: #868993;
+  font-weight: 500;
+}
+
+.auto-checkbox:has(input[type="checkbox"]:checked) {
+  background: rgba(247, 147, 26, 0.2);
+  border-color: #f7931a;
+}
+
+.auto-checkbox:has(input[type="checkbox"]:checked) span {
+  color: #f7931a;
+}
+
+.currency-pair-wrapper select {
+  flex: 1;
+  margin-bottom: 4px;
+}
+
 .radio-group {
   margin-bottom: 8px;
 }
@@ -117,6 +170,13 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 6px;
+  margin-bottom: 8px;
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
@@ -138,6 +198,7 @@
   transition: all 0.2s;
   font-size: 12px;
   box-sizing: border-box;
+  height: 35px;
 }
 
 .radio-option span {
@@ -179,6 +240,8 @@
   box-sizing: border-box;
   text-align: center;
   font-weight: 600;
+  height: 35px;
+  margin-bottom: 4px;;
 }
 
 #custom-risk-amount:focus {
