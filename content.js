@@ -567,33 +567,21 @@ class LotCalculator {
       const riskAmount = this.getRiskAmount();
       const currencyPair = document.getElementById('currency-pair').value;
       const broker = document.getElementById('broker').value;
-      
+
       if (!stopDistance || !riskAmount) {
         this.clearResults();
         return;
       }
 
-      // Get contract size
       const contractSize = this.getContractSize(broker, currencyPair);
+      const quoteToUSD = this.getQuoteToUSD(currencyPair);
 
-      // Calculate lot size directly from price difference
-      let lotSize;
-      
-      if (currencyPair.includes('JPY')) {
-        // JPY pairs: need to divide by current price because quote currency is JPY
-        const currentPrice = this.getCurrentPrice();
-        lotSize = riskAmount / (stopDistance * contractSize / currentPrice);
-      } else {
-        // Major pairs and Gold: quote currency is USD
-        lotSize = riskAmount / (stopDistance * contractSize);
-      }
+      // Universal formula:
+      // lotSize = riskAmount / (stopDistance × contractSize × quoteToUSD)
+      const lotSize = riskAmount / (stopDistance * contractSize * quoteToUSD);
 
-      // Display result with more decimal places
-      if (lotSize < 0.01) {
-        document.getElementById('lot-size').textContent = lotSize.toFixed(4) + ' lots';
-      } else {
-        document.getElementById('lot-size').textContent = lotSize.toFixed(2) + ' lots';
-      }
+      document.getElementById('lot-size').textContent =
+        (lotSize < 0.01 ? lotSize.toFixed(4) : lotSize.toFixed(2)) + ' lots';
 
     } catch (error) {
       console.error('Calculation error:', error);
@@ -601,19 +589,83 @@ class LotCalculator {
     }
   }
 
-  getCurrentPrice() {
-    const currencyPair = document.getElementById('currency-pair').value;
-    const fallbackPrices = {
-      'USDJPY': 147.0, 'EURJPY': 162.0, 'GBPJPY': 184.0, 'AUDJPY': 95.0, 'NZDJPY': 88.0, 'CADJPY': 108.0, 'CHFJPY': 165.0,
-      'EURUSD': 1.1000, 'GBPUSD': 1.2500, 'USDCHF': 0.9000, 'AUDUSD': 0.6500, 'USDCAD': 1.3500, 'NZDUSD': 0.6000,
-      'EURGBP': 0.8500, 'EURAUD': 1.6500, 'EURNZD': 1.7500, 'EURCAD': 1.4800, 'EURCHF': 0.9900,
-      'GBPAUD': 1.9500, 'GBPNZD': 2.0500, 'GBPCAD': 1.7400, 'GBPCHF': 1.1600,
-      'AUDNZD': 1.0500, 'AUDCAD': 0.8900, 'AUDCHF': 0.5900,
-      'NZDCAD': 0.8500, 'NZDCHF': 0.5600, 'CADCHF': 0.6600,
-      'XAUUSD': 2000.0, 'USOIL': 75.0, 'BTCUSD': 45000.0
+  /**
+   * Returns the conversion rate from the pair's quote currency to USD.
+   * - Quote = USD  → 1
+   * - Quote = JPY  → 1 / USDJPY
+   * - Quote = CHF  → 1 / USDCHF
+   * - Quote = CAD  → 1 / USDCAD
+   * - Quote = GBP  → GBPUSD
+   * - Quote = AUD  → AUDUSD
+   * - Quote = NZD  → NZDUSD
+   */
+  getQuoteToUSD(currencyPair) {
+    // Fallback rates (updated April 2026)
+    // Only need USD/quote or quote/USD rates to convert pip value → USD
+    const rates = {
+      'USDJPY': 159.0,  // 1 USD = 159 JPY  → 1 JPY = 1/159 USD
+      'USDCHF': 0.784,  // 1 USD = 0.784 CHF → 1 CHF = 1/0.784 USD
+      'USDCAD': 1.379,  // 1 USD = 1.379 CAD → 1 CAD = 1/1.379 USD
+      'GBPUSD': 1.350,  // 1 GBP = 1.350 USD
+      'AUDUSD': 0.708,  // 1 AUD = 0.708 USD
+      'NZDUSD': 0.652,  // 1 NZD = 0.652 USD
     };
-    
-    return fallbackPrices[currencyPair] || 1.1000;
+
+    // Live price from DOM is the price of the currently viewed pair.
+    // Only useful when the pair itself is a USD/quote pair (e.g. USDJPY).
+    const livePrice = this.getLivePriceFromDOM();
+    const isUSDBase = currencyPair.startsWith('USD'); // e.g. USDJPY, USDCHF, USDCAD
+
+    const quote = currencyPair.slice(-3);
+
+    switch (quote) {
+      case 'USD':
+        // Quote is USD → pip value already in USD
+        return 1;
+
+      case 'JPY':
+        // 1 JPY = 1/USDJPY USD
+        // If viewing a USD/JPY pair live price is USDJPY itself
+        return 1 / (isUSDBase && livePrice ? livePrice : rates['USDJPY']);
+
+      case 'CHF':
+        return 1 / (isUSDBase && livePrice ? livePrice : rates['USDCHF']);
+
+      case 'CAD':
+        return 1 / (isUSDBase && livePrice ? livePrice : rates['USDCAD']);
+
+      case 'GBP':
+        // 1 GBP = GBPUSD USD
+        return rates['GBPUSD'];
+
+      case 'AUD':
+        return rates['AUDUSD'];
+
+      case 'NZD':
+        return rates['NZDUSD'];
+
+      default:
+        return 1;
+    }
+  }
+
+  getLivePriceFromDOM() {
+    try {
+      const selectors = [
+        '[class*="lastPrice"]',
+        '[class*="last-price"]',
+        '[class*="priceWrapper"] [class*="price"]',
+        '[data-name="legend-source-item"] [class*="price"]',
+      ];
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (el) {
+          const val = parseFloat(el.textContent.replace(/[^\d.]/g, ''));
+          if (val && val > 0) return val;
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return null;
   }
 
   clearResults() {
@@ -653,89 +705,59 @@ class LotCalculator {
       // Method 1: From chart header (fastest)
       const chartHeader = document.querySelector('[class*="chart-container"] [class*="symbol"]');
       if (chartHeader) {
-        const text = chartHeader.textContent.trim();
+        const text = chartHeader.textContent.trim().toUpperCase();
         const match = text.match(/([A-Z]{3,})/);
-        if (match) {
-          symbol = match[1];
-        }
+        if (match) symbol = match[1];
       }
 
-      // Method 2: From title
+      // Method 2: From page title
       if (!symbol) {
-        const titleMatch = document.title.match(/([A-Z]{3,})/);
-        if (titleMatch) {
-          symbol = titleMatch[1];
-        }
+        const titleMatch = document.title.toUpperCase().match(/([A-Z]{3,})/);
+        if (titleMatch) symbol = titleMatch[1];
       }
 
       // Method 3: From active watchlist item
       if (!symbol) {
         const activeItem = document.querySelector('[class*="active"] [data-symbol], [class*="selected"] [data-symbol]');
         if (activeItem) {
-          symbol = activeItem.getAttribute('data-symbol') || activeItem.textContent.trim();
+          symbol = (activeItem.getAttribute('data-symbol') || activeItem.textContent.trim()).toUpperCase();
         }
       }
 
-      // Method 4: From any text containing symbol
+      // Method 4: Scan page text for known symbols/aliases
       if (!symbol) {
-        const allText = document.body.innerText;
-        const symbols = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD',
-                        'EURJPY', 'GBPJPY', 'AUDJPY', 'NZDJPY', 'CADJPY', 'CHFJPY',
-                        'EURGBP', 'EURAUD', 'EURNZD', 'EURCAD', 'EURCHF',
-                        'GBPAUD', 'GBPNZD', 'GBPCAD', 'GBPCHF',
-                        'AUDNZD', 'AUDCAD', 'AUDCHF', 'NZDCAD', 'NZDCHF', 'CADCHF',
-                        'XAUUSD', 'USOIL', 'BTCUSD', 'CRUDE', 'WTI', 'GOLD'];
-        for (let sym of symbols) {
-          if (allText.includes(sym)) {
-            symbol = sym;
-            break;
-          }
+        const allText = document.body.innerText.toUpperCase();
+        const candidates = [
+          'BTCUSD', 'BITCOIN', 'XAUUSD', 'GOLD',
+          'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD',
+          'EURJPY', 'GBPJPY', 'AUDJPY', 'NZDJPY', 'CADJPY', 'CHFJPY',
+          'EURGBP', 'EURAUD', 'EURNZD', 'EURCAD', 'EURCHF',
+          'GBPAUD', 'GBPNZD', 'GBPCAD', 'GBPCHF',
+          'AUDNZD', 'AUDCAD', 'AUDCHF', 'NZDCAD', 'NZDCHF', 'CADCHF',
+          'USOIL', 'CRUDE', 'WTI',
+        ];
+        for (const sym of candidates) {
+          if (allText.includes(sym)) { symbol = sym; break; }
         }
       }
 
       if (symbol) {
-        // Normalize symbol (remove spaces, special chars)
-        symbol = symbol.replace(/[^A-Z]/g, '').toUpperCase();
-        
-        // Map symbol to extension format (including aliases)
+        // Normalize: keep only A-Z (already uppercased above)
+        symbol = symbol.replace(/[^A-Z]/g, '');
+
         const symbolMap = {
-          'EURUSD': 'EURUSD',
-          'GBPUSD': 'GBPUSD', 
-          'USDJPY': 'USDJPY',
-          'USDCHF': 'USDCHF',
-          'AUDUSD': 'AUDUSD',
-          'USDCAD': 'USDCAD',
-          'NZDUSD': 'NZDUSD',
-          'EURJPY': 'EURJPY',
-          'GBPJPY': 'GBPJPY',
-          'AUDJPY': 'AUDJPY',
-          'NZDJPY': 'NZDJPY',
-          'CADJPY': 'CADJPY',
-          'CHFJPY': 'CHFJPY',
-          'EURGBP': 'EURGBP',
-          'EURAUD': 'EURAUD',
-          'EURNZD': 'EURNZD',
-          'EURCAD': 'EURCAD',
-          'EURCHF': 'EURCHF',
-          'GBPAUD': 'GBPAUD',
-          'GBPNZD': 'GBPNZD',
-          'GBPCAD': 'GBPCAD',
-          'GBPCHF': 'GBPCHF',
-          'AUDNZD': 'AUDNZD',
-          'AUDCAD': 'AUDCAD',
-          'AUDCHF': 'AUDCHF',
-          'NZDCAD': 'NZDCAD',
-          'NZDCHF': 'NZDCHF',
-          'CADCHF': 'CADCHF',
-          'XAUUSD': 'XAUUSD',
-          'GOLD': 'XAUUSD',
-          'USOIL': 'USOIL',
-          'CRUDE': 'USOIL',
-          'WTI': 'USOIL',
-          'CL': 'USOIL',
-          'BTCUSD': 'BTCUSD',
-          'BITCOIN': 'BTCUSD',
-          'BTC': 'BTCUSD'
+          'EURUSD': 'EURUSD', 'GBPUSD': 'GBPUSD', 'USDJPY': 'USDJPY',
+          'USDCHF': 'USDCHF', 'AUDUSD': 'AUDUSD', 'USDCAD': 'USDCAD', 'NZDUSD': 'NZDUSD',
+          'EURJPY': 'EURJPY', 'GBPJPY': 'GBPJPY', 'AUDJPY': 'AUDJPY', 'NZDJPY': 'NZDJPY',
+          'CADJPY': 'CADJPY', 'CHFJPY': 'CHFJPY',
+          'EURGBP': 'EURGBP', 'EURAUD': 'EURAUD', 'EURNZD': 'EURNZD',
+          'EURCAD': 'EURCAD', 'EURCHF': 'EURCHF',
+          'GBPAUD': 'GBPAUD', 'GBPNZD': 'GBPNZD', 'GBPCAD': 'GBPCAD', 'GBPCHF': 'GBPCHF',
+          'AUDNZD': 'AUDNZD', 'AUDCAD': 'AUDCAD', 'AUDCHF': 'AUDCHF',
+          'NZDCAD': 'NZDCAD', 'NZDCHF': 'NZDCHF', 'CADCHF': 'CADCHF',
+          'XAUUSD': 'XAUUSD', 'GOLD': 'XAUUSD',
+          'USOIL': 'USOIL', 'CRUDE': 'USOIL', 'WTI': 'USOIL', 'CL': 'USOIL',
+          'BTCUSD': 'BTCUSD', 'BTCUSDT': 'BTCUSD', 'BITCOIN': 'BTCUSD', 'BTC': 'BTCUSD',
         };
 
         const mappedSymbol = symbolMap[symbol];
@@ -743,7 +765,6 @@ class LotCalculator {
           const dropdown = document.getElementById('currency-pair');
           if (dropdown && dropdown.value !== mappedSymbol) {
             dropdown.value = mappedSymbol;
-            // Trigger calculation if enough information
             if (document.getElementById('stop-distance').value) {
               this.calculateLotSize();
             }
