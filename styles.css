@@ -21,7 +21,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  padding: 8px 12px;
   background: #2a2e39;
   border-radius: 8px 8px 0 0;
   border-bottom: 1px solid #363a45;
@@ -121,7 +121,7 @@
 }
 
 .lot-calc-content {
-  padding: 16px;
+  padding: 12px;
 }
 
 .input-row {
@@ -131,7 +131,7 @@
 }
 
 .input-group {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .input-group.half {
@@ -150,7 +150,7 @@
 .input-group input,
 .input-group select {
   width: 100%;
-  padding: 8px 10px;
+  padding: 5px 8px;
   background: #131722;
   border: 1px solid #363a45;
   border-radius: 4px;
@@ -159,7 +159,7 @@
   box-sizing: border-box;
   text-align: left;
   font-weight: 600;
-  height: 35px;
+  height: 30px;
 }
 
 .input-group input[type="number"] {
@@ -190,7 +190,7 @@
   justify-content: center;
   gap: 4px;
   cursor: pointer;
-  padding: 8px 10px;
+  padding: 5px 8px;
   background: #131722;
   border: 1px solid #363a45;
   border-radius: 4px;
@@ -198,7 +198,7 @@
   white-space: nowrap;
   transition: all 0.2s;
   box-sizing: border-box;
-  height: 35px;
+  height: 30px;
 }
 
 .auto-checkbox:hover {
@@ -256,18 +256,18 @@
 }
 
 .radio-option {
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  padding: 8px 10px;
+  padding: 5px 8px;
   background: #131722;
   border: 1px solid #363a45;
   border-radius: 4px;
   transition: all 0.2s;
   font-size: 12px;
   box-sizing: border-box;
-  height: 35px;
+  height: 30px;
 }
 
 .radio-option span {
@@ -300,7 +300,7 @@
 
 #custom-risk-amount {
   width: 100%;
-  padding: 8px 10px;
+  padding: 5px 8px;
   background: #131722;
   border: 1px solid #363a45;
   border-radius: 4px;
@@ -309,7 +309,7 @@
   box-sizing: border-box;
   text-align: center;
   font-weight: 600;
-  height: 35px;
+  height: 30px;
   margin-bottom: 4px;;
 }
 
@@ -326,8 +326,8 @@
 
 .result-section {
   border-top: 1px solid #363a45;
-  padding-top: 16px;
-  margin-top: 16px;
+  padding-top: 12px;
+  margin-top: 12px;
 }
 
 .result-item {
@@ -371,7 +371,7 @@
 }
 
 .support-section {
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 12px;
   background: rgba(247, 147, 26, 0.05);
   border-radius: 6px;
@@ -380,15 +380,29 @@
 
 .support-header {
   text-align: center;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(247, 147, 26, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.support-toggle-icon {
+  font-size: 9px;
+  color: #f7931a;
+  opacity: 0.7;
 }
 
 .support-header small {
   font-size: 11px;
   color: #f7931a;
   font-weight: 600;
+}
+
+.support-body {
+  padding-top: 10px;
+  border-top: 1px solid rgba(247, 147, 26, 0.2);
+  margin-top: 8px;
 }
 
 .support-content {

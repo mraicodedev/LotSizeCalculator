@@ -37,7 +37,7 @@ class LotCalculator {
       <div class="lot-calc-content">
         <div class="input-row">
           <div class="input-group half">
-            <label><span data-i18n="currencyPair">Cặp tiền</span>:</label>
+            <label><span data-i18n="currencyPair">Cặp tiền</span></label>
             <div class="currency-pair-wrapper">
               <label class="auto-checkbox">
                 <input type="checkbox" id="auto-detect" checked>
@@ -80,7 +80,7 @@ class LotCalculator {
           </div>
           
           <div class="input-group half">
-            <label><span data-i18n="broker">Sàn</span>:</label>
+            <label><span data-i18n="broker">Sàn</span></label>
             <select id="broker">
               <option value="exness">Exness</option>
               <option value="fxcm">FXCM</option>
@@ -95,7 +95,7 @@ class LotCalculator {
         </div>
         
         <div class="input-group">
-          <label><span data-i18n="riskAmount">Risk Amount ($)</span>:</label>
+          <label><span data-i18n="riskAmount">Risk Amount ($)</span></label>
           <div class="radio-group">
             <div class="radio-row">
               <label class="radio-option">
@@ -138,34 +138,37 @@ class LotCalculator {
         </div>
         
         <div class="input-group">
-          <label><span data-i18n="stopDistance">Chênh lệch Stop</span>:</label>
+          <label><span data-i18n="stopDistance">Chênh lệch Stop</span></label>
           <input type="number" id="stop-distance" placeholder="0.0050" step="0.0001" value="">
         </div>
         
         <div class="result-section">
           <div class="result-item highlight">
-            <span><span data-i18n="lotSize">Số lot cần vào</span>:</span>
+            <span><span data-i18n="lotSize">Số lot cần vào</span></span>
             <span id="lot-size" class="lot-size-value" title="Click to copy">-</span>
           </div>
         </div>
         
         <div class="support-section">
-          <div class="support-header">
+          <div class="support-header" id="support-toggle" style="cursor:pointer;">
             <small>❤️ <span data-i18n="supportText">Support this project</span></small>
+            <span class="support-toggle-icon">▶</span>
           </div>
-          <div class="support-content">
-            <div class="support-text">
-              <small>
-                <strong><span data-i18n="donateLabel">Donate (EVM wallet)</span>:</strong> <span class="wallet-address" id="wallet-address" title="Click to copy full address" data-full="0x531B703B48e17e63Db760D2c1796795aEa123456">0x531B...3456</span><br>
-                <span data-i18n="orVisit">Or visit:</span> <a href="https://github.com/mraicodedev/LotSizeCalculator" target="_blank">GitHub</a>
-              </small>
+          <div class="support-body" style="display:none;">
+            <div class="support-content">
+              <div class="support-text">
+                <small>
+                  <strong><span data-i18n="donateLabel">Donate (EVM wallet)</span>:</strong> <span class="wallet-address" id="wallet-address" title="Click to copy full address" data-full="0x531B703B48e17e63Db760D2c1796795aEa123456">0x531B...3456</span><br>
+                  <span data-i18n="orVisit">Or visit:</span> <a href="https://github.com/mraicodedev/LotSizeCalculator" target="_blank">GitHub</a>
+                </small>
+              </div>
+              <div class="qr-code">
+                <img src="${chrome.runtime.getURL('icons/qr-code.png')}" alt="QR Code" title="Scan to get wallet address">
+              </div>
             </div>
-            <div class="qr-code">
-              <img src="${chrome.runtime.getURL('icons/qr-code.png')}" alt="QR Code" title="Scan to get wallet address">
+            <div class="disclaimer-text">
+              <em data-i18n="disclaimer">No personal data is collected. Donations are completely optional and do not affect functionality.</em>
             </div>
-          </div>
-          <div class="disclaimer-text">
-            <em data-i18n="disclaimer">No personal data is collected. Donations are completely optional and do not affect functionality.</em>
           </div>
         </div>
       </div>
@@ -287,6 +290,18 @@ class LotCalculator {
         }).catch(err => {
           console.error('Failed to copy:', err);
         });
+      });
+    }
+
+    // Handle support section toggle
+    const supportToggle = document.getElementById('support-toggle');
+    if (supportToggle) {
+      supportToggle.addEventListener('click', () => {
+        const body = supportToggle.nextElementSibling;
+        const icon = supportToggle.querySelector('.support-toggle-icon');
+        const isHidden = body.style.display === 'none';
+        body.style.display = isHidden ? 'block' : 'none';
+        icon.textContent = isHidden ? '▼' : '▶';
       });
     }
 
